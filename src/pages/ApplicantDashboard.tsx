@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { getApplication } from "@/lib/applications"
+import { listDocuments, type StoredDocument } from "@/lib/documents"
+import { getDocumentSignedUrl } from "@/lib/storage"
 
 
 function ApplicantDashboard() {
@@ -15,6 +17,10 @@ function ApplicantDashboard() {
     score: number
     formData: Record<string, unknown>
   } | null>(null)
+
+  const [documents, setDocuments] = useState<StoredDocument[]>([])
+  const [documentsLoading, setDocumentsLoading] = useState(true)
+  const [openingDocId, setOpeningDocId] = useState<string | null>(null)
 
   // Fast path: came straight from VisaResult with the data already in
   // router state. Slow path: opened this application from the Dashboard
@@ -48,6 +54,33 @@ function ApplicantDashboard() {
       cancelled = true
     }
   }, [id, location.state])
+
+  useEffect(() => {
+    if (!id) {
+      setDocumentsLoading(false)
+      return
+    }
+
+    listDocuments(id)
+      .then(setDocuments)
+      .catch((error) => console.error("Failed to load documents:", error))
+      .finally(() => setDocumentsLoading(false))
+  }, [id])
+
+  async function handleViewDocument(doc: StoredDocument) {
+    if (!doc.storage_path) return
+
+    setOpeningDocId(doc.id)
+
+    try {
+      const url = await getDocumentSignedUrl(doc.storage_path)
+      window.open(url, "_blank", "noopener,noreferrer")
+    } catch (error) {
+      console.error("Failed to open document:", error)
+    } finally {
+      setOpeningDocId(null)
+    }
+  }
 
   const score = location.state?.score ?? loaded?.score ?? 0
   const formData = location.state?.formData ?? loaded?.formData
@@ -314,6 +347,75 @@ function ApplicantDashboard() {
 
           </div>
 
+
+
+
+          {/* Uploaded Documents */}
+
+
+          <div className="mt-8 rounded-xl border border-white/10 p-6">
+
+
+            <h2 className="text-xl font-semibold">
+              Uploaded Documents
+            </h2>
+
+
+            {documentsLoading ? (
+
+              <p className="mt-4 text-sm text-white/50">
+                Loading your documents...
+              </p>
+
+            ) : documents.length === 0 ? (
+
+              <p className="mt-4 text-sm text-white/50">
+                No documents uploaded yet for this application.
+              </p>
+
+            ) : (
+
+              <div className="mt-4 space-y-3">
+
+                {documents.map((doc) => (
+
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 p-3"
+                  >
+
+                    <div>
+                      <p className="text-sm">
+                        {doc.file_name}
+                      </p>
+
+                      <p className="text-xs text-white/50">
+                        {doc.document_type ?? "Unclassified"}
+                      </p>
+                    </div>
+
+                    {doc.storage_path ? (
+                      <button
+                        onClick={() => handleViewDocument(doc)}
+                        disabled={openingDocId === doc.id}
+                        className="text-sm text-blue-400 hover:underline disabled:opacity-50"
+                      >
+                        {openingDocId === doc.id ? "Opening..." : "View"}
+                      </button>
+                    ) : (
+                      <span className="text-xs text-white/30">Not available</span>
+                    )}
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            )}
+
+
+          </div>
 
 
 
