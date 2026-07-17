@@ -1,0 +1,801 @@
+import { useState } from "react"
+import { useNavigate, useLocation } from "react-router-dom"
+
+import { analyzeDocuments } from "@/lib/documentAnalysis"
+import { analyzeWithAI } from "@/lib/openrouter"
+import { readDocument } from "@/lib/documentReader"
+import { saveDocumentAnalysis } from "@/lib/documents"
+import { formatCurrency } from "@/lib/currency"
+import { getVisaRequirementProfile } from "@/lib/visaRequirements"
+
+
+
+function DocumentReview() {
+
+
+  const navigate = useNavigate()
+  const location = useLocation()
+
+
+  const applicantProfile =
+    location.state?.formData || {}
+
+  const applicationId: string | undefined =
+    location.state?.applicationId
+
+
+
+  console.log(
+    "DOCUMENT REVIEW PROFILE:",
+    applicantProfile
+  )
+
+
+
+  const [files,setFiles] =
+    useState<File[]>([])
+
+
+
+  const [isAnalyzing,setIsAnalyzing] =
+    useState(false)
+
+
+
+
+  const requiredDocuments =
+    getVisaRequirementProfile(applicantProfile.visaType).documentChecklist
+
+
+
+
+
+  function handleFileChange(
+    e:React.ChangeEvent<HTMLInputElement>
+  ){
+
+
+    if(!e.target.files)
+      return
+
+
+
+    const selectedFiles =
+      Array.from(e.target.files)
+
+
+
+    const maxSize =
+      15 * 1024 * 1024
+
+
+
+    const validFiles =
+      selectedFiles.filter(file=>{
+
+
+        if(file.size > maxSize){
+
+          alert(
+            `${file.name} is larger than 15MB. Please upload a smaller file.`
+          )
+
+          return false
+
+        }
+
+
+        return true
+
+
+      })
+
+
+
+
+    setFiles(prev=>{
+
+
+      const combined = [
+
+        ...prev,
+        ...validFiles
+
+      ]
+
+
+
+      return combined.filter(
+
+        (file,index,self)=>
+
+          index === self.findIndex(
+
+            item =>
+
+            item.name === file.name &&
+            item.size === file.size
+
+          )
+
+      )
+
+
+    })
+
+
+  }
+
+
+
+
+
+
+
+  function removeFile(index:number){
+
+    setFiles(prev=>
+
+      prev.filter(
+        (_,i)=>i!==index
+      )
+
+    )
+
+  }
+
+
+
+
+
+
+
+
+  async function handleAnalyze(){
+
+
+    setIsAnalyzing(true)
+
+
+
+    try{
+
+
+      const basicResult =
+        analyzeDocuments(files)
+
+
+
+
+      const extractedDocuments:string[] = []
+
+
+
+
+      for(const file of files){
+
+
+
+        const text =
+          await readDocument(file)
+
+
+
+        console.log(
+          "EXTRACTED:",
+          file.name,
+          text
+        )
+
+
+
+        extractedDocuments.push(`
+
+FILE NAME:
+${file.name}
+
+
+OCR DOCUMENT CONTENT:
+
+${
+text &&
+text.trim().length > 20
+
+?
+
+text
+
+:
+
+"No readable text found"
+
+}
+
+
+`)
+
+
+      }
+
+
+
+
+
+      const documentSummary = `
+
+UPLOADED FILES:
+
+${files.map(file=>file.name).join(", ")}
+
+
+MISSING CHECKLIST DOCUMENTS:
+
+${
+basicResult.missingRequired.join(", ")
+||
+"None"
+}
+
+
+TOTAL FILES:
+
+${files.length}
+
+`
+
+
+
+
+
+      const fullAnalysis = `
+
+
+APPLICANT PROFILE:
+
+
+Nationality:
+${applicantProfile.nationality || "Not provided"}
+
+
+Destination:
+${applicantProfile.destination || "Not provided"}
+
+
+Visa Type:
+${applicantProfile.visaType || "Not provided"}
+
+
+Purpose:
+${applicantProfile.purpose || "Not provided"}
+
+
+Duration:
+${applicantProfile.duration || "Not provided"}
+
+
+Employment:
+${applicantProfile.employment || "Not provided"}
+
+
+Occupation:
+${applicantProfile.occupation || "Not provided"}
+
+
+Income:
+${
+  applicantProfile.monthlyIncome && applicantProfile.currency
+    ? formatCurrency(applicantProfile.monthlyIncome, applicantProfile.currency)
+    : "Not provided"
+}
+
+
+Available Funds:
+${
+  applicantProfile.availableFunds && applicantProfile.currency
+    ? formatCurrency(applicantProfile.availableFunds, applicantProfile.currency)
+    : "Not provided"
+}
+
+
+Travel History:
+${applicantProfile.travelHistory || "Not provided"}
+
+
+Visa Refusal:
+${applicantProfile.visaRefusal || "Not provided"}
+
+
+
+
+DOCUMENT ANALYSIS RULES:
+
+
+Identify documents using OCR content.
+
+Never depend on filenames.
+
+Users may upload:
+
+passport123.pdf
+
+scan001.pdf
+
+randomfile.pdf
+
+
+The content determines the document type.
+
+
+
+Classify documents:
+
+Passport
+
+Visa Application Form
+
+Bank Statement
+
+Employment Letter
+
+Business Registration
+
+Admission Letter
+
+Academic Transcript
+
+Hotel Reservation
+
+Flight Reservation
+
+Invitation Letter
+
+Previous Visa
+
+Unknown Document
+
+
+
+IMPORTANT:
+
+A document called:
+
+"Branch Code.pdf"
+
+can be a Bank Statement if OCR contains:
+
+- bank name
+- account number
+- transactions
+- balance
+- deposits
+- withdrawals
+- statement period
+
+
+
+REQUIRED DOCUMENT CHECKLIST FOR THIS VISA TYPE (${applicantProfile.visaType || "Visitor Visa"}):
+
+${requiredDocuments.map((doc: string) => `- ${doc}`).join("\n")}
+
+Only use documents from this list when populating "missingDocuments" and "checklist" in your response.
+
+
+
+APPLICATION SUMMARY:
+
+${documentSummary}
+
+
+
+
+DOCUMENT CONTENT:
+
+
+${extractedDocuments.join("\n\n")}
+
+
+`
+
+
+
+
+
+      console.log(
+        "TRAVORA AI INPUT:",
+        fullAnalysis
+      )
+
+
+
+
+
+      const aiResult =
+        await analyzeWithAI(
+          fullAnalysis,
+          requiredDocuments
+        )
+
+
+
+      try {
+
+        await saveDocumentAnalysis({
+          applicationId,
+          files,
+          aiResult,
+        })
+
+      } catch (persistError) {
+
+        // Never let a save failure block showing the user their result.
+        console.error(
+          "Failed to persist document analysis:",
+          persistError
+        )
+
+      }
+
+
+
+      console.log(
+        "TRAVORA RESULT:",
+        aiResult
+      )
+
+
+
+
+
+
+      navigate(
+          "/document-result",
+          {
+            state:{
+              analysis:aiResult,
+              files,
+              uploadedFilesCount:
+                files.length,
+              formData: applicantProfile,
+              applicationId
+            }
+          }
+        )
+
+
+
+    }
+
+    catch(error){
+
+
+      console.error(
+        "TRAVORA ERROR:",
+        error
+      )
+
+
+
+      navigate(
+
+        "/document-result",
+
+        {
+
+          state:{
+
+
+            analysis:{
+
+
+              score:0,
+
+              riskLevel:"Unknown",
+
+              summary:
+              "Unable to analyze documents.",
+
+
+              documentsReviewed:[],
+
+
+              extractedInformation:{},
+
+
+              strengths:[],
+
+
+              issues:[
+                "Analysis failed."
+              ],
+
+
+              recommendations:[
+                "Please try again."
+              ],
+
+
+              checklist:[],
+
+
+              nextSteps:[]
+
+            },
+
+
+            files,
+
+            applicantProfile,
+
+
+            uploadedFilesCount:
+              files.length,
+
+            applicationId
+
+
+          }
+
+        }
+
+      )
+
+
+    }
+
+
+    finally{
+
+      setIsAnalyzing(false)
+
+    }
+
+
+  }
+
+
+
+
+
+
+
+  return (
+
+<main className="
+min-h-screen
+bg-black
+px-6
+py-20
+text-white
+">
+
+
+<div className="
+mx-auto
+max-w-5xl
+">
+
+
+<div className="
+rounded-2xl
+border
+border-white/10
+bg-white/5
+p-8
+">
+
+
+<h1 className="text-3xl font-bold">
+
+Document Review
+
+</h1>
+
+
+<p className="mt-2 text-white/60">
+
+Upload your visa documents.
+Travora AI identifies them from the document content.
+
+</p>
+
+
+
+
+<div className="
+mt-8
+rounded-xl
+border-2
+border-dashed
+border-white/20
+p-10
+">
+
+
+<input
+
+type="file"
+
+multiple
+
+accept=".pdf,.jpg,.jpeg,.png"
+
+onChange={handleFileChange}
+
+/>
+
+
+<p className="
+mt-4
+text-sm
+text-white/50
+">
+
+Files can have any name.
+Maximum file size: 15MB.
+
+</p>
+
+
+
+{
+files.map((file,index)=>(
+
+<div
+key={index}
+className="
+mt-4
+flex
+justify-between
+rounded-lg
+border
+border-white/10
+p-3
+"
+>
+
+<span>
+
+{file.name}
+
+</span>
+
+
+<button
+
+onClick={()=>
+removeFile(index)
+}
+
+className="text-red-400"
+
+>
+
+Remove
+
+</button>
+
+
+</div>
+
+))
+
+}
+
+
+</div>
+
+
+
+
+
+<div className="mt-8">
+
+<h2 className="text-xl font-semibold">
+
+Required Documents Guide
+
+</h2>
+
+
+<div className="
+mt-4
+grid
+gap-4
+md:grid-cols-2
+">
+
+
+{
+requiredDocuments.map(doc=>(
+
+<div
+
+key={doc}
+
+className="
+rounded-xl
+border
+border-white/10
+bg-white/5
+p-5
+"
+
+>
+
+📄 {doc}
+
+</div>
+
+
+))
+
+}
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+<button
+
+onClick={handleAnalyze}
+
+disabled={
+!files.length ||
+isAnalyzing
+}
+
+
+className="
+mt-10
+rounded-lg
+bg-blue-500
+px-8
+py-3
+font-semibold
+disabled:opacity-50
+"
+
+>
+
+{
+
+isAnalyzing
+
+?
+
+"Reading Documents..."
+
+:
+
+"Analyze Documents"
+
+}
+
+
+</button>
+
+
+
+</div>
+
+
+</div>
+
+
+</main>
+
+
+)
+
+
+}
+
+
+
+export default DocumentReview

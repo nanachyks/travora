@@ -1,0 +1,17 @@
+import type { ReactNode } from "react"
+import Navbar from "@/components/layout/Navbar"
+import Footer from "@/components/layout/Footer"
+
+function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-black text-white">
+      <Navbar />
+
+      <div className="flex-1">{children}</div>
+
+      <Footer />
+    </div>
+  )
+}
+
+export default AppShell

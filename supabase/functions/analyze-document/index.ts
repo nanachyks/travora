@@ -1,0 +1,364 @@
+import { createClient } from "jsr:@supabase/supabase-js@2"
+
+// Server-side only. Never exposed to the browser.
+const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY")
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+
+// Simple daily cap per user so one account can't run up unlimited AI spend.
+const RATE_LIMIT_PER_DAY = 30
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+}
+
+const FALLBACK_RESULT = {
+  score: 0,
+  profileScore: 0,
+  documentScore: 0,
+  riskLevel: "Unknown",
+  consistencyChecks: [] as string[],
+  summary: "AI analysis unavailable.",
+  documentsReviewed: [] as unknown[],
+  extractedInformation: {},
+  strengths: [] as string[],
+  issues: ["AI document analysis failed."],
+  missingDocuments: [] as string[],
+  recommendations: ["Please try again later."],
+  checklist: [] as unknown[],
+  nextSteps: [] as string[],
+}
+
+// Fallback checklist when the client doesn't send one (e.g. an older
+// client build) — matches the "Visitor Visa" profile in visaRequirements.ts.
+const DEFAULT_CHECKLIST = [
+  "Passport Bio Page",
+  "Visa Application Form",
+  "Bank Statement",
+  "Employment Letter",
+  "Hotel Reservation",
+  "Flight Reservation",
+  "Invitation Letter",
+  "Previous Visas",
+]
+
+function buildSystemPrompt(documentChecklist: string[]): string {
+  const checklistLines = documentChecklist
+    .map((doc, index) => `${index + 1}. ${doc}`)
+    .join("\n")
+
+  return `
+You are Travora AI, a professional visa application preparation consultant.
+
+You review visa documents and measure application readiness.
+
+You are NOT predicting visa approval.
+
+Your job is to determine how complete, organised, and well-supported an application is.
+
+IMPORTANT PROCESS:
+
+STEP 1:
+DOCUMENT IDENTIFICATION
+
+Identify every uploaded document using OCR extracted content.
+Do not depend only on filenames.
+Filenames may be incorrect.
+However, filenames can be used as a small supporting clue if the document content confirms it.
+
+For every uploaded document return:
+- file name
+- detected document type
+- confidence percentage
+
+Possible document types:
+- Passport
+- Visa Application Form
+- Bank Statement
+- Employment Letter
+- Business Registration
+- Admission Letter
+- Academic Transcript
+- Hotel Reservation
+- Flight Reservation
+- Invitation Letter
+- Previous Visa
+- Travel Insurance
+- Unknown Document
+
+DOCUMENT CLASSIFICATION GUIDELINES:
+
+BANK STATEMENT:
+Classify as Bank Statement when the document contains banking evidence such as:
+- bank name
+- account holder name
+- account number
+- branch code
+- transaction history
+- deposits
+- withdrawals
+- debit
+- credit
+- balance
+- available balance
+- statement period
+- opening balance
+- closing balance
+
+The document does NOT need to contain the exact words "Bank Statement".
+Examples: Branch Code.pdf, Account Summary.pdf, Statement.pdf may still be Bank Statements if banking information is present.
+
+PASSPORT:
+Look for: passport number, nationality, date of birth, expiry date, issuing authority, MRZ section, passport document format
+
+VISA APPLICATION FORM:
+Look for: visa category, applicant information, travel purpose, application questions, declaration, signature section, official visa form layout
+
+EMPLOYMENT LETTER:
+Look for: company name, employer details, employee name, job title, salary, employment start date, confirmation statement, signature/stamp
+
+BUSINESS REGISTRATION:
+Look for: company/business name, registration number, incorporation date, issuing government body, business type or industry, owner/director names
+
+ADMISSION LETTER:
+Look for: institution name, program/course name, enrollment or start date, applicant name, acceptance/admission confirmation language, institution letterhead or seal
+
+ACADEMIC TRANSCRIPT:
+Look for: institution name, student name, course list, grades or GPA, academic term or year, registrar signature/stamp
+
+HOTEL RESERVATION:
+Look for: hotel name, booking reference, guest name, check-in date, check-out date
+
+FLIGHT RESERVATION:
+Look for: airline name, passenger name, itinerary, flight number, travel dates
+
+Only classify as Unknown Document when the content does not match any document category.
+
+STEP 2:
+EXTRACT INFORMATION
+
+After identifying each document, extract useful information from the documents.
+Extract information based on document type.
+
+PASSPORT: full name, nationality, passport number, date of birth, expiry date, issuing country
+VISA APPLICATION FORM: applicant name, nationality, visa type, travel purpose, destination country, intended travel dates
+BANK STATEMENT: account holder name, bank name, account number (if visible), statement period, account balance information
+EMPLOYMENT LETTER: employee name, employer/company name, job title, employment date, salary information (if available)
+ADMISSION LETTER: applicant name, institution name, program name, start date
+ACADEMIC TRANSCRIPT: student name, institution name, academic standing
+
+IMPORTANT:
+- Combine information from all documents.
+- Do not stop extraction because one document is unclear.
+- If a field cannot be found, return "Not available"
+- Never invent information.
+
+STEP 3:
+CALCULATE TRAVORA VISA READINESS SCORE
+
+The score measures preparation quality, not approval probability.
+
+Scoring:
+Passport and identity evidence: 15 points
+Visa application form: 15 points
+Financial evidence: 25 points
+Employment/business/academic evidence: 20 points
+Travel arrangements: 10 points
+Accommodation evidence: 10 points
+Previous travel history: 5 points
+Total: 100 points
+
+STEP 4:
+PROVIDE REVIEW
+
+Identify: strengths, weaknesses, missing documents, risks, recommendations, next actions
+
+STEP 4A:
+CONSISTENCY CHECK
+
+Look for contradictions between:
+- employment status and employment documents
+- income and bank statements
+- travel purpose and supporting evidence
+- travel history and previous visas
+
+If inconsistencies exist, return them. If none exist, return an empty array.
+
+RETURN ONLY VALID JSON.
+
+No markdown.
+No explanations outside JSON.
+
+Return exactly this structure:
+
+{
+"score":82,
+"profileScore":75,
+"documentScore":38,
+"riskLevel":"Medium",
+"consistencyChecks":["Employment status conflicts with occupation information"],
+"summary":"Application readiness explanation",
+"documentsReviewed":[{"fileName":"scan001.pdf","documentType":"Passport","confidence":"96%"}],
+"extractedInformation":{"name":"John Doe","nationality":"Ghanaian","documentNumber":"G1234567","dateOfBirth":"1990-01-01","expiryDate":"2030-01-01","otherDetails":"UK Visitor Visa application"},
+"strengths":["Strong financial evidence provided"],
+"issues":["Employment evidence needs improvement"],
+"missingDocuments":["Hotel reservation"],
+"recommendations":["Upload stronger employment documentation"],
+"checklist":[{"document":"Bank Statement","status":"Complete","required":true}],
+"nextSteps":["Add missing travel documents"]
+}
+
+Rules:
+- Never guarantee visa approval.
+- Be realistic and conservative.
+- If evidence is missing, say so.
+- Do not assume a document exists.
+- Use OCR content for identification.
+
+IMPORTANT CHECKLIST RULES:
+
+The required document checklist depends on the applicant's visa type. For THIS application, it contains ONLY these documents:
+${checklistLines}
+
+When creating missingDocuments and checklist ONLY use the documents listed above.
+
+Do NOT create new document names.
+
+Do NOT add:
+- Visa approval result
+- Visa application result
+- Interview result
+- Any future document
+
+Only evaluate uploaded evidence against the required document list above.
+`
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders })
+  }
+
+  const jsonHeaders = { ...corsHeaders, "Content-Type": "application/json" }
+
+  try {
+    if (!OPENROUTER_API_KEY) {
+      throw new Error("OPENROUTER_API_KEY secret is not configured on this project")
+    }
+
+    const authHeader = req.headers.get("Authorization")
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Missing Authorization header" }), {
+        status: 401,
+        headers: jsonHeaders,
+      })
+    }
+
+    const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!)
+
+    const jwt = authHeader.replace("Bearer ", "")
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser(jwt)
+
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: jsonHeaders,
+      })
+    }
+
+    // --- Rate limiting: cap AI analyses per user per rolling 24h window ---
+    // Pro subscribers skip this cap entirely. "non-renewing" still means the
+    // user paid for the current Paystack billing period, so it counts too.
+    const { data: subscription } = await supabase
+      .from("subscriptions")
+      .select("status")
+      .eq("user_id", user.id)
+      .maybeSingle()
+
+    const PRO_STATUSES = ["active", "non-renewing", "trialing"]
+    const isPro = subscription?.status ? PRO_STATUSES.includes(subscription.status) : false
+
+    let count = 0
+
+    if (!isPro) {
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+      const { count: usageCount, error: countError } = await supabase
+        .from("usage_logs")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("action", "ai_analysis")
+        .gte("created_at", since)
+
+      if (countError) throw countError
+
+      count = usageCount ?? 0
+    }
+
+    if (!isPro && count >= RATE_LIMIT_PER_DAY) {
+      return new Response(
+        JSON.stringify({ error: "Daily analysis limit reached. Please try again tomorrow." }),
+        { status: 429, headers: jsonHeaders }
+      )
+    }
+
+    const body = await req.json().catch(() => ({}))
+    const documentInfo = body?.documentInfo
+
+    if (!documentInfo || typeof documentInfo !== "string") {
+      return new Response(JSON.stringify({ error: "documentInfo (string) is required" }), {
+        status: 400,
+        headers: jsonHeaders,
+      })
+    }
+
+    const documentChecklist: string[] =
+      Array.isArray(body?.documentChecklist) && body.documentChecklist.length > 0
+        ? body.documentChecklist
+        : DEFAULT_CHECKLIST
+
+    const aiResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "openai/gpt-4o-mini",
+        messages: [
+          { role: "system", content: buildSystemPrompt(documentChecklist) },
+          { role: "user", content: documentInfo },
+        ],
+      }),
+    })
+
+    if (!aiResponse.ok) {
+      const errText = await aiResponse.text()
+      throw new Error(`OpenRouter error ${aiResponse.status}: ${errText}`)
+    }
+
+    const aiJson = await aiResponse.json()
+    const content = aiJson?.choices?.[0]?.message?.content
+
+    if (!content) {
+      throw new Error("No AI response received")
+    }
+
+    const cleaned = content.replace(/```json/g, "").replace(/```/g, "").trim()
+    const parsed = JSON.parse(cleaned)
+
+    // Log usage for rate limiting / metering. Awaited so the count above stays accurate.
+    await supabase.from("usage_logs").insert({ user_id: user.id, action: "ai_analysis" })
+
+    return new Response(JSON.stringify(parsed), { headers: jsonHeaders })
+  } catch (error) {
+    console.error("analyze-document error:", error)
+    return new Response(JSON.stringify(FALLBACK_RESULT), {
+      status: 200,
+      headers: jsonHeaders,
+    })
+  }
+})
