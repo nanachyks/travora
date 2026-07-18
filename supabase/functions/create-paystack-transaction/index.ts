@@ -1,4 +1,25 @@
 import { createClient } from "jsr:@supabase/supabase-js@2"
+import * as Sentry from "https://deno.land/x/sentry/index.mjs"
+
+// --- Sentry error monitoring: no-ops entirely if SENTRY_DSN isn't set as
+// an Edge Function secret. Kept inline (rather than a shared import) since
+// this deploy tool bundles each function from a flattened root and doesn't
+// resolve cross-function relative imports. ---
+const SENTRY_DSN = Deno.env.get("SENTRY_DSN")
+let sentryInitialized = false
+function initSentryOnce() {
+  if (sentryInitialized || !SENTRY_DSN) return
+  Sentry.init({ dsn: SENTRY_DSN, defaultIntegrations: false, tracesSampleRate: 0.1 })
+  Sentry.setTag("region", Deno.env.get("SB_REGION"))
+  sentryInitialized = true
+}
+async function reportError(error: unknown, context?: Record<string, unknown>) {
+  if (!SENTRY_DSN) return
+  initSentryOnce()
+  Sentry.captureException(error, context ? { extra: context } : undefined)
+  await Sentry.flush(2000)
+}
+// --- end Sentry ---
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY")
 const PAYSTACK_PLAN_CODE = Deno.env.get("PAYSTACK_PLAN_CODE")
@@ -99,6 +120,7 @@ Deno.serve(async (req: Request) => {
     )
   } catch (error) {
     console.error("create-paystack-transaction error:", error)
+    await reportError(error, { function: "create-paystack-transaction" })
     return new Response(
       JSON.stringify({
         error: error instanceof Error ? error.message : "Failed to start Paystack checkout",
