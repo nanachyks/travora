@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom"
 
 import { analyzeDocuments } from "@/lib/documentAnalysis"
 import { analyzeWithAI } from "@/lib/openrouter"
-import { readDocument } from "@/lib/documentReader"
+import { createOcrWorker, readDocument } from "@/lib/documentReader"
 import { saveDocumentAnalysis } from "@/lib/documents"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
@@ -39,6 +39,10 @@ function DocumentReview() {
 
   const [isAnalyzing,setIsAnalyzing] =
     useState(false)
+
+
+  const [progressLabel, setProgressLabel] =
+    useState("")
 
 
 
@@ -156,6 +160,7 @@ function DocumentReview() {
 
 
     setIsAnalyzing(true)
+    setProgressLabel("Starting document reader...")
 
 
 
@@ -171,14 +176,26 @@ function DocumentReview() {
       const extractedDocuments:string[] = []
 
 
+      const ocrWorker =
+        await createOcrWorker()
 
 
-      for(const file of files){
+      try{
 
+      for(let fileIndex = 0; fileIndex < files.length; fileIndex++){
 
+        const file = files[fileIndex]
 
         const text =
-          await readDocument(file)
+          await readDocument(
+            file,
+            ocrWorker,
+            ({ page, totalPages }) => {
+              setProgressLabel(
+                `Reading ${file.name} (file ${fileIndex + 1} of ${files.length}, page ${page} of ${totalPages})...`
+              )
+            }
+          )
 
 
 
@@ -218,7 +235,14 @@ text
 
       }
 
+      } finally {
 
+        await ocrWorker.terminate()
+
+      }
+
+
+      setProgressLabel("Analyzing with Travora AI...")
 
 
 
@@ -547,6 +571,7 @@ ${extractedDocuments.join("\n\n")}
     finally{
 
       setIsAnalyzing(false)
+      setProgressLabel("")
 
     }
 
@@ -781,6 +806,16 @@ isAnalyzing
 
 </button>
 
+
+{
+isAnalyzing &&
+progressLabel &&
+(
+<p className="mt-4 text-sm text-white/60">
+{progressLabel}
+</p>
+)
+}
 
 
 </div>

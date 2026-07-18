@@ -1,237 +1,75 @@
 import * as pdfjsLib from "pdfjs-dist"
-import Tesseract from "tesseract.js"
+import { createWorker, type Worker } from "tesseract.js"
 
 import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 
-
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc
 
+// 2x is enough resolution for OCR accuracy. The previous 5x scale produced
+// multi-thousand-pixel canvases per page, which made Tesseract dramatically
+// slower with no real accuracy benefit.
+const PDF_RENDER_SCALE = 2
 
+export type ReadProgress = {
+  page: number
+  totalPages: number
+}
 
-export async function readDocument(file: File) {
+/**
+ * Creates a single OCR worker, meant to be reused across every file/page in
+ * a batch via readDocument. Reusing one worker avoids reloading the
+ * Tesseract engine and English language data on every call, which otherwise
+ * adds several seconds per document.
+ */
+export function createOcrWorker(): Promise<Worker> {
+  return createWorker("eng")
+}
 
+export async function readDocument(
+  file: File,
+  worker: Worker,
+  onProgress?: (progress: ReadProgress) => void
+): Promise<string> {
   try {
-
-    console.log(
-      "START READING:",
-      file.name
-    )
-
-
-    // IMAGE FILES
-
-    if(file.type.startsWith("image")){
-
-
-      console.log(
-        "IMAGE DETECTED"
-      )
-
-
-      const result =
-        await Tesseract.recognize(
-          file,
-          "eng",
-          {
-            logger:(info)=>{
-              console.log(
-                "OCR:",
-                info
-              )
-            }
-          }
-        )
-
-
-      console.log(
-        "IMAGE TEXT:",
-        result.data.text
-      )
-
-
-      return result.data.text
-
+    if (file.type.startsWith("image")) {
+      onProgress?.({ page: 1, totalPages: 1 })
+      const { data } = await worker.recognize(file)
+      return data.text
     }
 
-
-
-
-    // PDF FILES
-
-    if(file.type === "application/pdf"){
-
-
-      console.log(
-        "PDF DETECTED"
-      )
-
-
-      const data =
-        await file.arrayBuffer()
-
-
-
-      const pdf =
-        await pdfjsLib.getDocument({
-          data
-        }).promise
-
-
-
-      console.log(
-        "PDF LOADED:",
-        pdf.numPages
-      )
-
-
+    if (file.type === "application/pdf") {
+      const arrayBuffer = await file.arrayBuffer()
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
 
       let text = ""
 
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        onProgress?.({ page: pageNumber, totalPages: pdf.numPages })
 
+        const page = await pdf.getPage(pageNumber)
+        const viewport = page.getViewport({ scale: PDF_RENDER_SCALE })
 
-      for(
-        let pageNumber = 1;
-        pageNumber <= pdf.numPages;
-        pageNumber++
-      ){
+        const canvas = document.createElement("canvas")
+        const context = canvas.getContext("2d")
+        if (!context) continue
 
+        canvas.width = viewport.width
+        canvas.height = viewport.height
 
-        console.log(
-          "READING PAGE:",
-          pageNumber
-        )
+        await page.render({ canvas, canvasContext: context, viewport }).promise
 
+        const image = canvas.toDataURL("image/png")
+        const { data } = await worker.recognize(image)
 
-        const page =
-          await pdf.getPage(
-            pageNumber
-          )
-
-
-
-        const viewport =
-          page.getViewport({
-            scale:5
-          })
-
-
-
-        const canvas =
-          document.createElement(
-            "canvas"
-          )
-
-
-        const context =
-          canvas.getContext(
-            "2d"
-          )
-
-
-
-        if(!context){
-          continue
-        }
-
-
-
-        canvas.width =
-          viewport.width
-
-
-        canvas.height =
-          viewport.height
-
-
-
-        await page.render({
-
-          canvas,
-
-          canvasContext:
-            context,
-
-          viewport
-
-        }).promise
-
-
-
-
-        const image =
-          canvas.toDataURL(
-            "image/png"
-          )
-
-
-
-        console.log(
-          "RUNNING OCR"
-        )
-
-
-
-        const result =
-          await Tesseract.recognize(
-            image,
-            "eng",
-            {
-              logger:(info)=>{
-                console.log(
-                  "OCR:",
-                  info
-                )
-              }
-            }
-          )
-
-
-
-        console.log(
-          "PAGE TEXT:",
-          result.data.text
-        )
-
-
-        text += result.data.text
-
+        text += data.text
       }
 
-
-
-      console.log(
-        "FINAL TEXT:",
-        text
-      )
-
-
       return text
-
     }
 
-
-
-    console.log(
-      "UNKNOWN FILE TYPE:",
-      file.type
-    )
-
-
     return ""
-
-  }
-
-
-  catch(error){
-
-    console.error(
-      "DOCUMENT READER ERROR:",
-      error
-    )
-
-
+  } catch (error) {
+    console.error("Document reader error:", error)
     return ""
-
   }
-
 }

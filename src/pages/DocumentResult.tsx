@@ -1,9 +1,14 @@
+import { useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
+import { downloadVisaReportPdf } from "@/lib/reportPdf"
 
 
 function DocumentResult() {
+
+
+  const [isDownloading, setIsDownloading] = useState(false)
 
 
   const location = useLocation()
@@ -128,6 +133,62 @@ function checkDocument(
     Math.round(
       (completedDocuments / requiredDocuments.length) * 100
     )
+
+  const incomeLabel =
+    formData.monthlyIncome && formData.currency
+      ? formatCurrency(formData.monthlyIncome, formData.currency)
+      : undefined
+
+  const availableFundsLabel =
+    formData.availableFunds && formData.currency
+      ? formatCurrency(formData.availableFunds, formData.currency)
+      : undefined
+
+  async function handleDownload() {
+    setIsDownloading(true)
+
+    try {
+      await downloadVisaReportPdf({
+        destination: formData.destination,
+        visaType: formData.visaType,
+        purpose: formData.purpose,
+        duration: formData.duration,
+        employment: formData.employment,
+        occupation: formData.occupation,
+        income: incomeLabel,
+        availableFunds: availableFundsLabel,
+
+        score,
+        documentProgress,
+        profileScore,
+        documentScore,
+        completedDocuments,
+        totalRequiredDocuments: requiredDocuments.length,
+
+        summary,
+        riskLevel,
+
+        documentsReviewed,
+        extractedInformation,
+
+        strengths,
+        issues,
+        consistencyChecks,
+        missingDocuments,
+        recommendations,
+
+        requiredDocuments: requiredDocuments.map((document: string) => ({
+          name: document,
+          complete: checkDocument(document),
+        })),
+      })
+    } catch (error) {
+      console.error("Failed to generate report PDF:", error)
+      alert("Couldn't generate the PDF report. Please try again.")
+    } finally {
+      setIsDownloading(false)
+    }
+  }
 
 
 
@@ -451,21 +512,13 @@ value={formData.occupation}
 
 <Info
 title="Income"
-value={
-formData.monthlyIncome && formData.currency
-? formatCurrency(formData.monthlyIncome, formData.currency)
-: undefined
-}
+value={incomeLabel}
 />
 
 
 <Info
 title="Available Funds"
-value={
-formData.availableFunds && formData.currency
-? formatCurrency(formData.availableFunds, formData.currency)
-: undefined
-}
+value={availableFundsLabel}
 />
 
 
@@ -798,6 +851,35 @@ py-3
 >
 
 Review Another Application
+
+</button>
+
+
+
+<button
+
+onClick={handleDownload}
+
+disabled={isDownloading}
+
+className="
+rounded-lg
+border
+border-white/20
+px-6
+py-3
+disabled:opacity-50
+"
+
+>
+
+{
+isDownloading
+?
+"Preparing PDF..."
+:
+"Download Report"
+}
 
 </button>
 
