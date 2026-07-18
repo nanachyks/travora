@@ -80,6 +80,36 @@ export function consumePendingApplication(): SaveApplicationInput | null {
   }
 }
 
+/**
+ * Permanently deletes an application. Cleans up its uploaded document
+ * files in Storage first (the DB rows for scores/documents/analyses are
+ * cleaned up automatically via "on delete cascade" once the application
+ * row itself is removed).
+ */
+export async function deleteApplication(id: string) {
+  const { data: docs, error: docsError } = await supabase
+    .from("documents")
+    .select("storage_path")
+    .eq("application_id", id)
+
+  if (docsError) throw docsError
+
+  const paths = (docs ?? [])
+    .map((doc) => doc.storage_path)
+    .filter((path): path is string => !!path)
+
+  if (paths.length > 0) {
+    const { error: removeError } = await supabase.storage.from("documents").remove(paths)
+    // Don't block deletion of the record on a storage cleanup hiccup —
+    // just log it, the DB rows still need to go.
+    if (removeError) console.error("Failed to remove stored documents:", removeError)
+  }
+
+  const { error } = await supabase.from("applications").delete().eq("id", id)
+
+  if (error) throw error
+}
+
 export async function getApplication(id: string) {
   const { data, error } = await supabase
     .from("applications")
