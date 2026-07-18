@@ -133,7 +133,10 @@ function ApplicantDashboard() {
 
   // Recompute document completion from whichever analysis we have, so it
   // survives a reload instead of resetting to 0/8.
-  const requiredDocuments = getVisaRequirementProfile(formData?.visaType as string).documentChecklist
+  const requiredDocuments = getVisaRequirementProfile(
+    formData?.visaType as string,
+    formData?.destination as string
+  ).documentChecklist
   const documentsReviewed = analysis?.documentsReviewed ?? []
   const detectedDocumentTypes = documentsReviewed
     .map((doc) => doc.documentType?.toLowerCase())

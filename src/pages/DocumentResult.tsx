@@ -75,7 +75,7 @@ function DocumentResult() {
     analysis.recommendations || []
 
   const requiredDocuments =
-    getVisaRequirementProfile(formData.visaType).documentChecklist
+    getVisaRequirementProfile(formData.visaType, formData.destination).documentChecklist
 
 
 const detectedDocumentTypes =

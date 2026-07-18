@@ -44,7 +44,8 @@ function DocumentReview() {
 
 
   const requiredDocuments =
-    getVisaRequirementProfile(applicantProfile.visaType).documentChecklist
+    getVisaRequirementProfile(applicantProfile.visaType, applicantProfile.destination)
+      .documentChecklist
 
 
 

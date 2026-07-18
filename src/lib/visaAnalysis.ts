@@ -1,5 +1,5 @@
 import { isFundsStrong, isIncomeStrong } from "@/lib/visaScore"
-import { getDestinationNote } from "@/lib/visaRequirements"
+import { getVisaRequirementProfile, isKnownDestination } from "@/lib/visaRequirements"
 import type { VisaFormData } from "@/lib/types"
 
 export function generateVisaAnalysis(formData: VisaFormData) {
@@ -48,10 +48,10 @@ export function generateVisaAnalysis(formData: VisaFormData) {
     recommendations.push("Prepare a clear explanation addressing the previous refusal")
   }
 
-  // Destination-specific tip (informational, not scored)
-  const destinationNote = getDestinationNote(formData.destination)
-  if (destinationNote) {
-    recommendations.push(destinationNote)
+  // Destination + visa-type specific tip (informational, not scored)
+  if (isKnownDestination(formData.destination)) {
+    const { note } = getVisaRequirementProfile(formData.visaType, formData.destination)
+    recommendations.push(note)
   }
 
   return {

@@ -53,16 +53,30 @@ describe("calculateVisaScore", () => {
     expect(isFundsStrong(formData)).toBe(false)
     expect(isFundsStrong(visitorEquivalent)).toBe(true)
   })
+
+  it("scales the funds bar by destination: the same funds can be strong for a UK visitor visa but weak for a US student visa", () => {
+    const usStudent = makeFormData({
+      destination: "United States",
+      visaType: "Student Visa",
+      currency: "USD",
+      availableFunds: 5000,
+    })
+
+    const ukVisitor = { ...usStudent, destination: "United Kingdom", visaType: "Visitor Visa" }
+
+    expect(isFundsStrong(usStudent)).toBe(false)
+    expect(isFundsStrong(ukVisitor)).toBe(true)
+  })
 })
 
 describe("isIncomeStrong / isFundsStrong", () => {
   it("treats income exactly at the USD threshold as strong", () => {
-    const formData = makeFormData({ visaType: "Visitor Visa", currency: "USD", monthlyIncome: 350 })
+    const formData = makeFormData({ visaType: "Visitor Visa", currency: "USD", monthlyIncome: 400 })
     expect(isIncomeStrong(formData)).toBe(true)
   })
 
   it("treats income just below the USD threshold as weak", () => {
-    const formData = makeFormData({ visaType: "Visitor Visa", currency: "USD", monthlyIncome: 349 })
+    const formData = makeFormData({ visaType: "Visitor Visa", currency: "USD", monthlyIncome: 399 })
     expect(isIncomeStrong(formData)).toBe(false)
   })
 })
