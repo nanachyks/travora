@@ -255,6 +255,8 @@ function VisaForm() {
                 <option>Business owner</option>
                 <option>Freelancer</option>
                 <option>Student</option>
+                <option>Retired</option>
+                <option>Not applicable</option>
               </select>
 
             </div>
