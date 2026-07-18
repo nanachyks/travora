@@ -134,6 +134,13 @@ function checkDocument(
       (completedDocuments / requiredDocuments.length) * 100
     )
 
+  const riskColor =
+    riskLevel.toLowerCase() === "low"
+      ? "bg-[#e2f6d5] text-[#054d28]"
+      : riskLevel.toLowerCase() === "high"
+        ? "bg-destructive text-white"
+        : "bg-[#ffd11a] text-[#4a3b1c]"
+
   const incomeLabel =
     formData.monthlyIncome && formData.currency
       ? formatCurrency(formData.monthlyIncome, formData.currency)
@@ -199,10 +206,10 @@ return (
 <main
 className="
 min-h-screen
-bg-black
+bg-background
 px-6
 py-20
-text-white
+text-foreground
 "
 >
 
@@ -215,7 +222,7 @@ max-w-5xl
 >
 
 
-<h1 className="text-4xl font-bold">
+<h1 className="text-4xl font-black">
 
 Travora AI Visa Review Report
 
@@ -225,7 +232,7 @@ Travora AI Visa Review Report
 
 <p className="
 mt-3
-text-white/60
+text-muted-foreground
 ">
 
 AI analysis of your visa application documents.
@@ -245,7 +252,8 @@ AI analysis of your visa application documents.
 className="
 grid
 gap-6
-md:grid-cols-4
+sm:grid-cols-2
+lg:grid-cols-4
 ">
 
 
@@ -253,14 +261,14 @@ md:grid-cols-4
 
 <div
 className="
-rounded-xl
-bg-white/5
+rounded-3xl
+bg-secondary
 p-6
 text-center
 "
 >
 
-<p className="text-white/50">
+<p className="text-muted-foreground">
 
 AI Visa Readiness Score
 
@@ -271,8 +279,8 @@ AI Visa Readiness Score
 className="
 mt-3
 text-5xl
-font-bold
-text-blue-400
+font-black
+text-[#163300]
 "
 >
 
@@ -284,7 +292,7 @@ text-blue-400
 <p className="
 mt-3
 text-sm
-text-white/50
+text-muted-foreground
 ">
 
 Document preparation quality.
@@ -303,14 +311,14 @@ Not a visa approval prediction.
 
 <div
 className="
-rounded-xl
-bg-white/5
+rounded-3xl
+bg-secondary
 p-6
 text-center
 "
 >
 
-<p className="text-white/50">
+<p className="text-muted-foreground">
 
 Document Completion
 
@@ -321,8 +329,8 @@ Document Completion
 className="
 mt-3
 text-5xl
-font-bold
-text-green-400
+font-black
+text-[#2ead4b]
 "
 >
 
@@ -335,7 +343,7 @@ text-green-400
 className="
 mt-3
 text-sm
-text-white/50
+text-muted-foreground
 "
 >
 
@@ -355,14 +363,14 @@ text-white/50
 
 <div
 className="
-rounded-xl
-bg-white/5
+rounded-3xl
+bg-secondary
 p-6
 text-center
 "
 >
 
-<p className="text-white/50">
+<p className="text-muted-foreground">
 
 Profile Strength
 
@@ -373,8 +381,8 @@ Profile Strength
 className="
 mt-3
 text-5xl
-font-bold
-text-purple-400
+font-black
+text-[#9333ea]
 "
 >
 
@@ -387,7 +395,7 @@ text-purple-400
 className="
 mt-3
 text-sm
-text-white/50
+text-muted-foreground
 "
 >
 
@@ -408,14 +416,14 @@ Applicant profile quality
 
 <div
 className="
-rounded-xl
-bg-white/5
+rounded-3xl
+bg-secondary
 p-6
 text-center
 "
 >
 
-<p className="text-white/50">
+<p className="text-muted-foreground">
 
 Document Readiness
 
@@ -426,8 +434,8 @@ Document Readiness
 className="
 mt-3
 text-5xl
-font-bold
-text-yellow-400
+font-black
+text-[#b86700]
 "
 >
 
@@ -440,7 +448,7 @@ text-yellow-400
 className="
 mt-3
 text-sm
-text-white/50
+text-muted-foreground
 "
 >
 
@@ -538,23 +546,19 @@ value={availableFundsLabel}
 <Card title="📌 Application Summary">
 
 
-<p className="text-white/70">
+<p className="text-muted-foreground">
 
 {summary}
 
 </p>
 
 
-<p className="mt-4">
+<p className="mt-4 flex items-center gap-2">
 
 Risk Level:
 
-{" "}
-
 <span
-className="
-text-yellow-400
-"
+className={`rounded-full px-3 py-1 text-sm font-semibold ${riskColor}`}
 >
 
 {riskLevel}
@@ -593,10 +597,8 @@ index:number
 key={index}
 className="
 mt-4
-rounded-lg
-border
-border-white/10
-bg-white/5
+rounded-2xl
+bg-secondary
 p-4
 "
 >
@@ -610,7 +612,7 @@ p-4
 
 
 
-<p className="mt-2 text-white/70">
+<p className="mt-2 text-muted-foreground">
 
 Detected:
 {" "}
@@ -620,7 +622,7 @@ Detected:
 
 
 
-<p className="text-white/50">
+<p className="text-muted-foreground">
 
 Confidence:
 {" "}
@@ -642,7 +644,7 @@ Confidence:
 :
 
 
-<p className="text-white/50">
+<p className="text-muted-foreground">
 
 No documents detected.
 
@@ -727,7 +729,7 @@ consistencyChecks.length > 0
 
 :
 
-<p className="text-green-400">
+<p className="text-[#2ead4b]">
 No inconsistencies detected.
 </p>
 
@@ -766,7 +768,7 @@ className="
 flex
 justify-between
 border-b
-border-white/10
+border-border
 py-3
 "
 >
@@ -784,11 +786,11 @@ checkDocument(document)
 
 ?
 
-"text-green-400"
+"text-[#2ead4b] font-semibold"
 
 :
 
-"text-red-400"
+"text-destructive font-semibold"
 
 }
 >
@@ -841,9 +843,10 @@ navigate("/documents")
 }
 
 className="
-rounded-lg
+rounded-3xl
 border
-border-white/20
+border-input
+bg-card
 px-6
 py-3
 "
@@ -863,9 +866,10 @@ onClick={handleDownload}
 disabled={isDownloading}
 
 className="
-rounded-lg
+rounded-3xl
 border
-border-white/20
+border-input
+bg-card
 px-6
 py-3
 disabled:opacity-50
@@ -895,9 +899,10 @@ navigate(`/application/${applicationId}`)
 }
 
 className="
-rounded-lg
+rounded-3xl
 border
-border-white/20
+border-input
+bg-card
 px-6
 py-3
 "
@@ -920,10 +925,11 @@ navigate("/")
 }
 
 className="
-rounded-lg
-bg-blue-500
+rounded-3xl
+bg-primary
 px-6
 py-3
+text-primary-foreground
 "
 
 >
@@ -964,22 +970,20 @@ return (
 <section
 className="
 mt-8
-rounded-xl
+rounded-3xl
 border
-border-white/10
+border-border
+bg-card
 p-6
 "
 >
 
-<h2 className="
-text-xl
-font-semibold
-mb-4
-">
-
+<div className="mb-4 flex items-center gap-2">
+<span className="h-3.5 w-1 rounded-full bg-primary" />
+<h2 className="text-xl font-semibold">
 {title}
-
 </h2>
+</div>
 
 
 {children}
@@ -1009,7 +1013,7 @@ if(!items.length)
 
 return (
 
-<p className="text-white/50">
+<p className="text-muted-foreground">
 
 None detected.
 
@@ -1023,7 +1027,7 @@ return (
 
 <ul className="
 space-y-3
-text-white/70
+text-muted-foreground
 ">
 
 {
@@ -1069,15 +1073,13 @@ return (
 
 <div
 className="
-rounded-lg
-border
-border-white/10
-bg-white/5
+rounded-2xl
+bg-secondary
 p-4
 "
 >
 
-<p className="text-sm text-white/50">
+<p className="text-sm text-muted-foreground">
 
 {title}
 

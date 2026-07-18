@@ -2,15 +2,15 @@ import VisaForm from "@/components/visa/VisaForm"
 
 function VisaChecker() {
   return (
-    <main className="min-h-screen bg-black px-6 py-24 text-white">
+    <main className="min-h-screen bg-background px-6 py-24 text-foreground">
 
       <div className="mx-auto mb-10 max-w-2xl text-center">
 
-        <h1 className="text-4xl font-bold">
+        <h1 className="text-4xl font-black">
           Check Your Visa Eligibility
         </h1>
 
-        <p className="mt-4 text-white/60">
+        <p className="mt-4 text-muted-foreground">
           Answer a few questions and get an AI-powered assessment.
         </p>
 

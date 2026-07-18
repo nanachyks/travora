@@ -1,33 +1,77 @@
 @import "tailwindcss";
 
+/* Travora has no dark-mode toggle — it's a single fixed light theme. Without
+   this, shadcn's leftover `dark:` utility classes would follow the viewer's
+   OS-level prefers-color-scheme instead of staying inert. */
+@custom-variant dark (&:is(.dark *));
+
+/* Bridges the semantic tokens below into Tailwind v4's utility-generating
+   namespace, so bg-primary / text-foreground / border-input etc. resolve. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 :root {
   font-family: Inter, system-ui, sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 
-  --travora-bg: #09090b;
-  --travora-card: #18181b;
-  --travora-border: #27272a;
-  --travora-primary: #2563eb;
-  --travora-accent: #22c55e;
+  /* Wise-inspired palette — see design-reference/wise-DESIGN.md */
+  --background: #e8ebe6; /* sage canvas */
+  --foreground: #0e0f0c; /* ink */
+  --card: #ffffff;
+  --card-foreground: #0e0f0c;
+  --popover: #ffffff;
+  --popover-foreground: #0e0f0c;
+  --primary: #9fe870; /* Wise green */
+  --primary-foreground: #0e0f0c;
+  --secondary: #e8ebe6;
+  --secondary-foreground: #0e0f0c;
+  --muted: #eef1ea;
+  --muted-foreground: #868685;
+  --accent: #e2f6d5; /* primary-pale */
+  --accent-foreground: #0e0f0c;
+  --destructive: #d03238;
+  --border: #d8ddd4;
+  /* Inputs/outline buttons use a full ink border per the brand spec's
+     "Level 1 — Hairline on Dark" elevation rule, not a soft neutral. */
+  --input: #0e0f0c;
+  --ring: #9fe870;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: var(--travora-bg);
-  color: white;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 .input-style {
   width: 100%;
   border-radius: 0.75rem;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: black;
+  border: 1px solid var(--input);
+  background: var(--card);
   padding: 0.75rem;
-  color: white;
+  color: var(--foreground);
 }

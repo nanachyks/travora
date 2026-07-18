@@ -49,19 +49,19 @@ function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-white">
+    <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl"
+        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-bold">Welcome back</h1>
-        <p className="mt-2 text-sm text-white/60">
+        <h1 className="text-3xl font-black">Welcome back</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Log in to see your visa readiness dashboard.
         </p>
 
         <div className="mt-6 space-y-4">
           <div>
-            <label className="text-sm text-white/70">Email</label>
+            <label className="text-sm text-foreground/70">Email</label>
             <input
               type="email"
               required
@@ -73,7 +73,7 @@ function Login() {
           </div>
 
           <div>
-            <label className="text-sm text-white/70">Password</label>
+            <label className="text-sm text-foreground/70">Password</label>
             <input
               type="password"
               required
@@ -86,7 +86,7 @@ function Login() {
         </div>
 
         {error && (
-          <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+          <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </p>
         )}
@@ -94,20 +94,20 @@ function Login() {
         <Button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400"
+          className="mt-6 w-full font-semibold"
         >
           {submitting ? "Logging in..." : "Log In"}
         </Button>
 
         <p className="mt-4 text-center text-sm">
-          <Link to="/forgot-password" className="text-blue-400 hover:underline">
+          <Link to="/forgot-password" className="text-[#163300] hover:underline">
             Forgot password?
           </Link>
         </p>
 
-        <p className="mt-2 text-center text-sm text-white/50">
+        <p className="mt-2 text-center text-sm text-muted-foreground">
           Don't have an account?{" "}
-          <Link to="/register" className="text-blue-400 hover:underline">
+          <Link to="/register" className="text-[#163300] hover:underline">
             Register
           </Link>
         </p>

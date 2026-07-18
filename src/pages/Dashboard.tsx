@@ -59,18 +59,18 @@ function Dashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-black px-6 py-20 text-white">
+    <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold">Your Travora Dashboard</h1>
-            <p className="mt-2 text-white/60">
+            <h1 className="text-3xl font-black">Your Travora Dashboard</h1>
+            <p className="mt-2 text-muted-foreground">
               {user?.email ? `Signed in as ${user.email}` : "Track your visa readiness."}
             </p>
           </div>
 
           <div className="flex gap-3">
-            <Button onClick={() => navigate("/check")} className="bg-blue-500 text-black hover:bg-blue-400">
+            <Button onClick={() => navigate("/check")}>
               New Visa Check
             </Button>
             <Button variant="ghost" onClick={() => signOut().then(() => navigate("/"))}>
@@ -80,22 +80,22 @@ function Dashboard() {
         </div>
 
         {deleteError && (
-          <p className="mt-6 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{deleteError}</p>
+          <p className="mt-6 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">{deleteError}</p>
         )}
 
         <div className="mt-10">
-          {loading && <p className="text-white/50">Loading your applications...</p>}
+          {loading && <p className="text-muted-foreground">Loading your applications...</p>}
 
-          {!loading && error && <p className="text-red-400">{error}</p>}
+          {!loading && error && <p className="text-destructive">{error}</p>}
 
           {!loading && !error && applications.length === 0 && (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
-              <p className="text-white/70">
+            <div className="rounded-3xl border border-border bg-card p-8 text-center">
+              <p className="text-muted-foreground">
                 You haven't run a visa readiness check yet.
               </p>
               <Button
                 onClick={() => navigate("/check")}
-                className="mt-4 bg-blue-500 text-black hover:bg-blue-400"
+                className="mt-4"
               >
                 Check Your Visa Eligibility
               </Button>
@@ -111,25 +111,25 @@ function Dashboard() {
                   <div
                     key={app.id}
                     onClick={() => navigate(`/application/${app.id}`)}
-                    className="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-white/5 p-5 text-left transition hover:bg-white/10"
+                    className="flex cursor-pointer items-center justify-between rounded-3xl border border-border bg-card p-5 text-left transition hover:bg-secondary"
                   >
                     <div>
                       <p className="font-semibold">{app.destination_country}</p>
-                      <p className="text-sm text-white/50">
+                      <p className="text-sm text-muted-foreground">
                         {app.visa_type ?? "Visa"} &middot;{" "}
                         {new Date(app.created_at).toLocaleDateString()}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <div className="text-2xl font-bold text-blue-400">
+                      <div className="text-2xl font-black text-blue-600">
                         {latestScore}%
                       </div>
 
                       <button
                         onClick={(e) => handleDelete(e, app.id, app.destination_country)}
                         disabled={deletingId === app.id}
-                        className="rounded-lg border border-red-500/30 px-3 py-1.5 text-sm text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+                        className="rounded-full border border-destructive/30 px-3 py-1.5 text-sm text-destructive hover:bg-destructive/10 disabled:opacity-50"
                       >
                         {deletingId === app.id ? "Deleting..." : "Delete"}
                       </button>

@@ -25,29 +25,32 @@ function VisaResult() {
 
   const analysis = generateVisaAnalysis(formData)
 
+  const tierTextColor =
+    score >= 80 ? "text-[#2ead4b]" : score >= 50 ? "text-[#b86700]" : "text-destructive"
+
 
 
   return (
-    <main className="min-h-screen bg-black px-6 py-20 text-white">
+    <main className="min-h-screen bg-background px-6 py-20 text-foreground">
 
       <div className="mx-auto max-w-4xl">
 
         <div className="
-          rounded-2xl
+          rounded-3xl
           border
-          border-white/10
-          bg-white/5
-          p-8
-          backdrop-blur-xl
+          border-border
+          bg-card
+          p-6
+          sm:p-8
         ">
 
 
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-3xl font-black">
             Your Travora Visa Assessment
           </h1>
 
 
-          <p className="mt-2 text-white/60">
+          <p className="mt-2 text-muted-foreground">
             Based on your travel profile and application information.
           </p>
 
@@ -58,32 +61,25 @@ function VisaResult() {
 
           <div className="
             mt-8
-            rounded-xl
-            border
-            border-white/10
-            bg-black/20
+            rounded-3xl
+            bg-secondary
             p-6
             text-center
           ">
 
 
-            <p className="text-sm text-white/60">
+            <p className="text-sm text-muted-foreground">
               Estimated Application Strength
             </p>
 
 
-            <h2 className="
-              mt-3
-              text-6xl
-              font-bold
-              text-blue-400
-            ">
+            <h2 className={`mt-3 text-6xl font-black ${tierTextColor}`}>
               {score}%
             </h2>
 
 
 
-            <p className="mt-3 text-emerald-400">
+            <p className={`mt-3 font-semibold ${tierTextColor}`}>
 
               {
                 score >= 80
@@ -105,13 +101,12 @@ function VisaResult() {
 
           {/* Strengths + Risks */}
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid gap-6 sm:grid-cols-2">
 
 
             <div className="
-              rounded-xl
-              border
-              border-white/10
+              rounded-3xl
+              bg-secondary
               p-5
             ">
 
@@ -126,7 +121,7 @@ function VisaResult() {
                 mt-3
                 space-y-2
                 text-sm
-                text-white/70
+                text-muted-foreground
               ">
 
 
@@ -161,9 +156,8 @@ function VisaResult() {
 
 
             <div className="
-              rounded-xl
-              border
-              border-white/10
+              rounded-3xl
+              bg-secondary
               p-5
             ">
 
@@ -178,7 +172,7 @@ function VisaResult() {
                 mt-3
                 space-y-2
                 text-sm
-                text-white/70
+                text-muted-foreground
               ">
 
 
@@ -221,9 +215,8 @@ function VisaResult() {
 
           <div className="
             mt-8
-            rounded-xl
-            border
-            border-white/10
+            rounded-3xl
+            bg-secondary
             p-5
           ">
 
@@ -238,7 +231,7 @@ function VisaResult() {
               mt-3
               space-y-2
               text-sm
-              text-white/70
+              text-muted-foreground
             ">
 
 
@@ -309,16 +302,16 @@ function VisaResult() {
 
               className="
               cursor-pointer
-              rounded-lg
-              bg-blue-500
+              rounded-3xl
+              bg-primary
               px-8
               py-3
               font-semibold
-              text-white
+              text-primary-foreground
               transition-transform
               duration-200
               hover:scale-105
-              hover:bg-blue-400
+              hover:bg-primary/90
               disabled:opacity-60
               "
 

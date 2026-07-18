@@ -588,10 +588,10 @@ ${extractedDocuments.join("\n\n")}
 
 <main className="
 min-h-screen
-bg-black
+bg-background
 px-6
 py-20
-text-white
+text-foreground
 ">
 
 
@@ -602,22 +602,23 @@ max-w-5xl
 
 
 <div className="
-rounded-2xl
+rounded-3xl
 border
-border-white/10
-bg-white/5
-p-8
+border-border
+bg-card
+p-6
+sm:p-8
 ">
 
 
-<h1 className="text-3xl font-bold">
+<h1 className="text-3xl font-black">
 
 Document Review
 
 </h1>
 
 
-<p className="mt-2 text-white/60">
+<p className="mt-2 text-muted-foreground">
 
 Upload your visa documents.
 Travora AI identifies them from the document content.
@@ -629,10 +630,11 @@ Travora AI identifies them from the document content.
 
 <div className="
 mt-8
-rounded-xl
+rounded-3xl
 border-2
 border-dashed
-border-white/20
+border-input
+bg-secondary
 p-10
 ">
 
@@ -653,7 +655,7 @@ onChange={handleFileChange}
 <p className="
 mt-4
 text-sm
-text-white/50
+text-muted-foreground
 ">
 
 Files can have any name.
@@ -672,9 +674,10 @@ className="
 mt-4
 flex
 justify-between
-rounded-lg
+rounded-xl
 border
-border-white/10
+border-border
+bg-card
 p-3
 "
 >
@@ -692,7 +695,7 @@ onClick={()=>
 removeFile(index)
 }
 
-className="text-red-400"
+className="text-destructive"
 
 >
 
@@ -739,10 +742,8 @@ requiredDocuments.map(doc=>(
 key={doc}
 
 className="
-rounded-xl
-border
-border-white/10
-bg-white/5
+rounded-2xl
+bg-secondary
 p-5
 "
 
@@ -779,11 +780,12 @@ isAnalyzing
 
 className="
 mt-10
-rounded-lg
-bg-blue-500
+rounded-3xl
+bg-primary
 px-8
 py-3
 font-semibold
+text-primary-foreground
 disabled:opacity-50
 "
 
@@ -811,7 +813,7 @@ isAnalyzing
 isAnalyzing &&
 progressLabel &&
 (
-<p className="mt-4 text-sm text-white/60">
+<p className="mt-4 text-sm text-muted-foreground">
 {progressLabel}
 </p>
 )

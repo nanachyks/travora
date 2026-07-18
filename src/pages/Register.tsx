@@ -61,15 +61,15 @@ function Register() {
 
   if (submitted) {
     return (
-      <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 text-center backdrop-blur-xl">
-          <h1 className="text-2xl font-bold">Check your email</h1>
-          <p className="mt-2 text-sm text-white/60">
+      <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
+        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center">
+          <h1 className="text-2xl font-black">Check your email</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             We sent a confirmation link to {email}. Confirm your account, then log in.
           </p>
           <Button
             onClick={() => navigate("/login")}
-            className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400"
+            className="mt-6 w-full font-semibold"
           >
             Go to Login
           </Button>
@@ -79,19 +79,19 @@ function Register() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-white">
+    <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl"
+        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-bold">Create your account</h1>
-        <p className="mt-2 text-sm text-white/60">
+        <h1 className="text-3xl font-black">Create your account</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Start tracking your visa application readiness.
         </p>
 
         <div className="mt-6 space-y-4">
           <div>
-            <label className="text-sm text-white/70">Full name</label>
+            <label className="text-sm text-foreground/70">Full name</label>
             <input
               type="text"
               required
@@ -103,7 +103,7 @@ function Register() {
           </div>
 
           <div>
-            <label className="text-sm text-white/70">Email</label>
+            <label className="text-sm text-foreground/70">Email</label>
             <input
               type="email"
               required
@@ -115,7 +115,7 @@ function Register() {
           </div>
 
           <div>
-            <label className="text-sm text-white/70">Password</label>
+            <label className="text-sm text-foreground/70">Password</label>
             <input
               type="password"
               required
@@ -128,7 +128,7 @@ function Register() {
         </div>
 
         {error && (
-          <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+          <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </p>
         )}
@@ -136,14 +136,14 @@ function Register() {
         <Button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400"
+          className="mt-6 w-full font-semibold"
         >
           {submitting ? "Creating account..." : "Register"}
         </Button>
 
-        <p className="mt-6 text-center text-sm text-white/50">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link to="/login" className="text-blue-400 hover:underline">
+          <Link to="/login" className="text-[#163300] hover:underline">
             Log in
           </Link>
         </p>

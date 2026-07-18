@@ -126,10 +126,17 @@ function ApplicantDashboard() {
 
   const scoreColor =
     displayScore >= 80
-      ? "text-green-400"
+      ? "text-[#2ead4b]"
       : displayScore >= 50
-      ? "text-yellow-400"
-      : "text-red-400"
+      ? "text-[#b86700]"
+      : "text-destructive"
+
+  const scoreBarColor =
+    displayScore >= 80
+      ? "bg-[#2ead4b]"
+      : displayScore >= 50
+      ? "bg-[#ffd11a]"
+      : "bg-destructive"
 
   // Recompute document completion from whichever analysis we have, so it
   // survives a reload instead of resetting to 0/8.
@@ -162,7 +169,7 @@ function ApplicantDashboard() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center pt-24 bg-black text-white/60">
+      <main className="flex min-h-screen items-center justify-center pt-24 bg-background text-muted-foreground">
         Loading your application...
       </main>
     )
@@ -170,86 +177,86 @@ function ApplicantDashboard() {
 
   if (loadError) {
     return (
-      <main className="flex min-h-screen items-center justify-center pt-24 bg-black text-white/60">
+      <main className="flex min-h-screen items-center justify-center pt-24 bg-background text-muted-foreground">
         {loadError}
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-black px-6 py-20 text-white">
+    <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-6xl">
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
           {/* Header */}
           <div>
-            <h1 className="text-3xl font-bold">Your Travora Dashboard 👋</h1>
-            <p className="mt-2 text-white/60">
+            <h1 className="text-3xl font-black">Your Travora Dashboard 👋</h1>
+            <p className="mt-2 text-muted-foreground">
               Track your visa readiness and improve your application strength.
             </p>
           </div>
 
           {/* Summary Cards */}
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {/* Score */}
-            <div className="rounded-xl border border-white/10 p-5">
-              <p className="text-white/60">Visa Readiness Score</p>
+            <div className="rounded-3xl bg-secondary p-5">
+              <p className="text-muted-foreground">Visa Readiness Score</p>
 
-              <h2 className={`mt-3 text-5xl font-bold ${scoreColor}`}>{displayScore}%</h2>
+              <h2 className={`mt-3 text-5xl font-black ${scoreColor}`}>{displayScore}%</h2>
 
-              <p className="mt-2 text-sm text-white/50">
+              <p className="mt-2 text-sm text-muted-foreground">
                 {hasAiReview
                   ? "Updated by AI document review"
                   : "Initial estimate — upload documents for a full AI review"}
               </p>
 
               {hasAiReview && initialScore !== displayScore && (
-                <p className="mt-1 text-xs text-white/40">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Initial estimate before document review: {initialScore}%
                 </p>
               )}
             </div>
 
             {/* Documents */}
-            <div className="rounded-xl border border-white/10 p-5">
-              <p className="text-white/60">Documents Completed</p>
+            <div className="rounded-3xl bg-secondary p-5">
+              <p className="text-muted-foreground">Documents Completed</p>
 
-              <h2 className="mt-3 text-4xl font-bold">
+              <h2 className="mt-3 text-4xl font-black">
                 {documentsCompleted}/{requiredDocuments.length}
               </h2>
 
-              <p className="mt-2 text-sm text-white/50">Upload missing evidence</p>
+              <p className="mt-2 text-sm text-muted-foreground">Upload missing evidence</p>
             </div>
 
             {/* Risk */}
-            <div className="rounded-xl border border-white/10 p-5">
-              <p className="text-white/60">Application Risk</p>
+            <div className="rounded-3xl bg-secondary p-5">
+              <p className="text-muted-foreground">Application Risk</p>
 
-              <h2 className={`mt-3 text-4xl font-bold ${scoreColor}`}>{riskLevel}</h2>
+              <h2 className={`mt-3 text-4xl font-black ${scoreColor}`}>{riskLevel}</h2>
 
-              <p className="mt-2 text-sm text-white/50">Based on your current profile</p>
+              <p className="mt-2 text-sm text-muted-foreground">Based on your current profile</p>
             </div>
           </div>
 
           {/* Progress Bar */}
-          <div className="mt-8 rounded-xl border border-white/10 p-6">
+          <div className="mt-8 rounded-3xl bg-secondary p-6">
             <div className="flex justify-between">
               <h2 className="text-xl font-semibold">Visa Preparation Progress</h2>
-              <span className="text-white/60">{displayScore}%</span>
+              <span className="text-muted-foreground">{displayScore}%</span>
             </div>
 
-            <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-4 h-3 overflow-hidden rounded-full bg-border">
               <div
-                className="h-full rounded-full bg-blue-500"
+                className={`h-full rounded-full ${scoreBarColor}`}
                 style={{ width: `${displayScore}%` }}
               />
             </div>
           </div>
 
           {/* Application Details */}
-          <div className="mt-8 rounded-xl border border-white/10 p-6">
+          <div className="mt-8 rounded-3xl bg-secondary p-6">
             <h2 className="text-xl font-semibold">Application Details</h2>
 
-            <div className="mt-4 grid gap-5 md:grid-cols-2">
+            <div className="mt-4 grid gap-5 sm:grid-cols-2">
               <Info label="Destination" value={formData?.destination as string} />
               <Info label="Visa Type" value={formData?.visaType as string} />
               <Info label="Purpose" value={formData?.purpose as string} />
@@ -258,13 +265,13 @@ function ApplicantDashboard() {
           </div>
 
           {/* Uploaded Documents */}
-          <div className="mt-8 rounded-xl border border-white/10 p-6">
+          <div className="mt-8 rounded-3xl bg-secondary p-6">
             <h2 className="text-xl font-semibold">Uploaded Documents</h2>
 
             {documentsLoading ? (
-              <p className="mt-4 text-sm text-white/50">Loading your documents...</p>
+              <p className="mt-4 text-sm text-muted-foreground">Loading your documents...</p>
             ) : documents.length === 0 ? (
-              <p className="mt-4 text-sm text-white/50">
+              <p className="mt-4 text-sm text-muted-foreground">
                 No documents uploaded yet for this application.
               </p>
             ) : (
@@ -272,23 +279,23 @@ function ApplicantDashboard() {
                 {documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 p-3"
+                    className="flex items-center justify-between rounded-2xl bg-card p-3"
                   >
                     <div>
                       <p className="text-sm">{doc.file_name}</p>
-                      <p className="text-xs text-white/50">{doc.document_type ?? "Unclassified"}</p>
+                      <p className="text-xs text-muted-foreground">{doc.document_type ?? "Unclassified"}</p>
                     </div>
 
                     {doc.storage_path ? (
                       <button
                         onClick={() => handleViewDocument(doc)}
                         disabled={openingDocId === doc.id}
-                        className="text-sm text-blue-400 hover:underline disabled:opacity-50"
+                        className="text-sm text-[#163300] hover:underline disabled:opacity-50"
                       >
                         {openingDocId === doc.id ? "Opening..." : "View"}
                       </button>
                     ) : (
-                      <span className="text-xs text-white/30">Not available</span>
+                      <span className="text-xs text-muted-foreground">Not available</span>
                     )}
                   </div>
                 ))}
@@ -297,10 +304,10 @@ function ApplicantDashboard() {
           </div>
 
           {/* AI Recommendations */}
-          <div className="mt-8 rounded-xl border border-white/10 p-6">
+          <div className="mt-8 rounded-3xl bg-secondary p-6">
             <h2 className="text-xl font-semibold">AI Recommendations</h2>
 
-            <ul className="mt-4 space-y-3 text-white/70">
+            <ul className="mt-4 space-y-3 text-muted-foreground">
               {recommendations.length ? (
                 recommendations.map((item, index) => <li key={index}>✓ {item}</li>)
               ) : (
@@ -314,21 +321,21 @@ function ApplicantDashboard() {
           </div>
 
           {/* Actions */}
-          <div className="mt-8 flex flex-col gap-4 md:flex-row justify-center">
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row justify-center">
             <button
               onClick={() =>
                 navigate("/documents", {
                   state: { formData, applicationId: id },
                 })
               }
-              className="rounded-lg bg-blue-500 px-8 py-3 font-semibold hover:bg-blue-400 transition"
+              className="rounded-3xl bg-primary px-8 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition"
             >
               Review Documents
             </button>
 
             <button
               onClick={() => navigate("/check")}
-              className="rounded-lg border border-white/20 px-8 py-3 font-semibold hover:bg-white/10 transition"
+              className="rounded-3xl border border-input bg-card px-8 py-3 font-semibold hover:bg-secondary transition"
             >
               New Assessment
             </button>
@@ -342,7 +349,7 @@ function ApplicantDashboard() {
 function Info({ label, value }: { label: string; value?: string }) {
   return (
     <div>
-      <p className="text-white/50">{label}</p>
+      <p className="text-muted-foreground">{label}</p>
       <p>{value || "Not provided"}</p>
     </div>
   )

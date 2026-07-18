@@ -30,14 +30,14 @@ function ForgotPassword() {
 
   if (sent) {
     return (
-      <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 text-center backdrop-blur-xl">
-          <h1 className="text-2xl font-bold">Check your email</h1>
-          <p className="mt-2 text-sm text-white/60">
+      <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
+        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center">
+          <h1 className="text-2xl font-black">Check your email</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             If an account exists for {email}, we've sent a link to reset your password.
           </p>
           <Link to="/login">
-            <Button className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400">
+            <Button className="mt-6 w-full font-semibold">
               Back to Login
             </Button>
           </Link>
@@ -47,18 +47,18 @@ function ForgotPassword() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-white">
+    <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl"
+        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-bold">Reset your password</h1>
-        <p className="mt-2 text-sm text-white/60">
+        <h1 className="text-3xl font-black">Reset your password</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Enter your email and we'll send you a link to reset your password.
         </p>
 
         <div className="mt-6">
-          <label className="text-sm text-white/70">Email</label>
+          <label className="text-sm text-foreground/70">Email</label>
           <input
             type="email"
             required
@@ -70,7 +70,7 @@ function ForgotPassword() {
         </div>
 
         {error && (
-          <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+          <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </p>
         )}
@@ -78,13 +78,13 @@ function ForgotPassword() {
         <Button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400"
+          className="mt-6 w-full font-semibold"
         >
           {submitting ? "Sending..." : "Send Reset Link"}
         </Button>
 
-        <p className="mt-6 text-center text-sm text-white/50">
-          <Link to="/login" className="text-blue-400 hover:underline">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          <Link to="/login" className="text-[#163300] hover:underline">
             Back to Login
           </Link>
         </p>

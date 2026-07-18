@@ -2,12 +2,12 @@ import { Link } from "react-router-dom"
 
 function PrivacyPolicy() {
   return (
-    <main className="min-h-screen bg-black px-6 py-20 text-white">
+    <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-4xl font-bold">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-white/50">Last updated: {new Date().toLocaleDateString()}</p>
+        <h1 className="text-4xl font-black">Privacy Policy</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
 
-        <p className="mt-6 rounded-xl border border-yellow-500/30 bg-yellow-500/5 p-4 text-sm text-yellow-200">
+        <p className="mt-6 rounded-2xl bg-[#ffd11a]/20 p-4 text-sm text-[#4a3b1c]">
           This policy is a starting point describing what Travora actually collects and does
           today. It is not legal advice — have it reviewed by a lawyer before relying on it for
           a live product handling passports and financial documents.
@@ -15,7 +15,7 @@ function PrivacyPolicy() {
 
         <Section title="What we collect">
           <p>Travora collects the following categories of information:</p>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-white/70">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-muted-foreground">
             <li>
               <strong>Account information:</strong> your email address, password (stored securely
               by Supabase Auth, never in plain text), and full name.
@@ -37,20 +37,20 @@ function PrivacyPolicy() {
         </Section>
 
         <Section title="How we use your information">
-          <ul className="list-disc space-y-2 pl-5 text-white/70">
+          <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
             <li>To calculate your visa readiness score and generate recommendations.</li>
             <li>To let you save and revisit past applications from your dashboard.</li>
             <li>To enforce fair usage limits on AI analysis.</li>
             <li>To maintain and improve Travora's reliability and security.</li>
           </ul>
-          <p className="mt-3 text-white/70">
+          <p className="mt-3 text-muted-foreground">
             We do not sell your information, and we do not use your documents to train AI
             models.
           </p>
         </Section>
 
         <Section title="Third parties">
-          <p className="text-white/70">
+          <p className="text-muted-foreground">
             Extracted document text and application details are sent to OpenRouter (and the
             underlying AI model provider it routes to) solely to generate your readiness
             analysis. Account data and application records are stored with Supabase, our
@@ -59,10 +59,10 @@ function PrivacyPolicy() {
         </Section>
 
         <Section title="Data retention & deletion">
-          <p className="text-white/70">
+          <p className="text-muted-foreground">
             Your data is retained for as long as your account exists. You can permanently delete
             your account and all associated applications, documents, and scores at any time from{" "}
-            <Link to="/settings" className="text-blue-400 hover:underline">
+            <Link to="/settings" className="text-[#163300] hover:underline">
               Settings
             </Link>
             . Deletion is immediate and cannot be undone.
@@ -70,7 +70,7 @@ function PrivacyPolicy() {
         </Section>
 
         <Section title="Security">
-          <p className="text-white/70">
+          <p className="text-muted-foreground">
             Application data is stored with row-level security so only you can access your own
             records. AI provider credentials are never exposed to your browser — all AI calls
             run through a server-side function.
@@ -78,7 +78,7 @@ function PrivacyPolicy() {
         </Section>
 
         <Section title="Contact">
-          <p className="text-white/70">
+          <p className="text-muted-foreground">
             Questions about this policy or your data can be sent to the Travora team through the
             contact details provided on our website.
           </p>

@@ -60,15 +60,15 @@ function ResetPassword() {
 
   if (done) {
     return (
-      <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 text-center backdrop-blur-xl">
-          <h1 className="text-2xl font-bold">Password updated</h1>
-          <p className="mt-2 text-sm text-white/60">
+      <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
+        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center">
+          <h1 className="text-2xl font-black">Password updated</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Your password has been changed successfully.
           </p>
           <Button
             onClick={() => navigate("/dashboard")}
-            className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400"
+            className="mt-6 w-full font-semibold"
           >
             Go to Dashboard
           </Button>
@@ -79,15 +79,15 @@ function ResetPassword() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-center text-white">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
-          <h1 className="text-2xl font-bold">Invalid or expired link</h1>
-          <p className="mt-2 text-sm text-white/60">
+      <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-center text-foreground">
+        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8">
+          <h1 className="text-2xl font-black">Invalid or expired link</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Please request a new password reset link.
           </p>
           <Button
             onClick={() => navigate("/forgot-password")}
-            className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400"
+            className="mt-6 w-full font-semibold"
           >
             Request New Link
           </Button>
@@ -97,16 +97,16 @@ function ResetPassword() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center pt-24 bg-black px-6 text-white">
+    <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl"
+        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-bold">Set a new password</h1>
+        <h1 className="text-3xl font-black">Set a new password</h1>
 
         <div className="mt-6 space-y-4">
           <div>
-            <label className="text-sm text-white/70">New password</label>
+            <label className="text-sm text-foreground/70">New password</label>
             <input
               type="password"
               required
@@ -118,7 +118,7 @@ function ResetPassword() {
           </div>
 
           <div>
-            <label className="text-sm text-white/70">Confirm password</label>
+            <label className="text-sm text-foreground/70">Confirm password</label>
             <input
               type="password"
               required
@@ -131,7 +131,7 @@ function ResetPassword() {
         </div>
 
         {error && (
-          <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+          <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </p>
         )}
@@ -139,7 +139,7 @@ function ResetPassword() {
         <Button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full bg-blue-500 font-semibold text-black hover:bg-blue-400"
+          className="mt-6 w-full font-semibold"
         >
           {submitting ? "Updating..." : "Update Password"}
         </Button>

@@ -74,32 +74,23 @@ function VisaForm() {
 
     <form
       onSubmit={handleSubmit}
-      className="
-      mx-auto
-      max-w-6xl
-      rounded-2xl
-      border
-      border-white/10
-      bg-white/5
-      p-6
-      backdrop-blur-xl
-      "
+      className="mx-auto max-w-6xl rounded-3xl border border-border bg-card p-4 sm:p-6"
     >
 
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
 
 
 
         {/* Travel Information */}
 
-        <section className="rounded-xl border border-white/10 bg-black/20 p-5">
+        <section className="rounded-3xl bg-secondary p-5">
 
           <h2 className="text-xl font-semibold">
             ✈️ Travel Information
           </h2>
 
-          <p className="mt-1 text-sm text-white/50">
+          <p className="mt-1 text-sm text-muted-foreground">
             Tell us about your planned journey.
           </p>
 
@@ -199,14 +190,14 @@ function VisaForm() {
 
         {/* Employment */}
 
-        <section className="rounded-xl border border-white/10 bg-black/20 p-5">
+        <section className="rounded-3xl bg-secondary p-5">
 
 
           <h2 className="text-xl font-semibold">
             💼 Employment & Income
           </h2>
 
-          <p className="mt-1 text-sm text-white/50">
+          <p className="mt-1 text-sm text-muted-foreground">
             Your financial stability helps determine application strength.
           </p>
 
@@ -314,13 +305,13 @@ function VisaForm() {
 
         {/* Financial */}
 
-        <section className="rounded-xl border border-white/10 bg-black/20 p-5">
+        <section className="rounded-3xl bg-secondary p-5">
 
           <h2 className="text-xl font-semibold">
             💰 Financial Strength
           </h2>
 
-          <p className="mt-1 text-sm text-white/50">
+          <p className="mt-1 text-sm text-muted-foreground">
             Immigration officers review your ability to support your trip.
           </p>
 
@@ -377,7 +368,7 @@ function VisaForm() {
 
         {/* Travel History */}
 
-        <section className="rounded-xl border border-white/10 bg-black/20 p-5">
+        <section className="rounded-3xl bg-secondary p-5">
 
 
           <h2 className="text-xl font-semibold">
@@ -385,7 +376,7 @@ function VisaForm() {
           </h2>
 
 
-          <p className="mt-1 text-sm text-white/50">
+          <p className="mt-1 text-sm text-muted-foreground">
             Previous travel experience can strengthen your profile.
           </p>
 
@@ -440,7 +431,7 @@ function VisaForm() {
 
 
 
-        <div className="lg:col-span-2">
+        <div className="md:col-span-2">
 
           <ProfileStrength
             formData={formData}
@@ -458,17 +449,7 @@ function VisaForm() {
   <Button
     type="submit"
     size="lg"
-    className="
-      cursor-pointer
-      bg-blue-500
-      px-8
-      text-black
-      font-semibold
-      transition-transform
-      duration-200
-      hover:scale-105
-      hover:bg-blue-400
-    "
+    className="cursor-pointer px-8 transition-transform duration-200 hover:scale-105"
   >
     Analyze My Visa Chances
   </Button>

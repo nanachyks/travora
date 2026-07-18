@@ -166,38 +166,38 @@ function Settings() {
   }
 
   return (
-    <main className="min-h-screen bg-black px-6 py-20 text-white">
+    <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-2xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold">Settings</h1>
-          <p className="mt-2 text-white/60">Manage your Travora account.</p>
+          <h1 className="text-3xl font-black">Settings</h1>
+          <p className="mt-2 text-muted-foreground">Manage your Travora account.</p>
         </div>
 
         {checkoutResult === "success" && (
-          <p className="rounded-lg bg-green-500/10 p-4 text-sm text-green-400">
+          <p className="rounded-2xl bg-[#e2f6d5] p-4 text-sm text-[#054d28]">
             Payment received — it may take a few seconds to activate your Pro plan below.
           </p>
         )}
 
         {checkoutResult === "cancelled" && (
-          <p className="rounded-lg bg-yellow-500/10 p-4 text-sm text-yellow-300">
+          <p className="rounded-2xl bg-[#ffd11a]/20 p-4 text-sm text-[#4a3b1c]">
             Checkout was cancelled. You're still on the Free plan.
           </p>
         )}
 
         {/* Billing */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div className="rounded-3xl border border-border bg-card p-6">
           <h2 className="text-xl font-semibold">Billing</h2>
 
           {billingLoading ? (
-            <p className="mt-3 text-sm text-white/50">Loading plan...</p>
+            <p className="mt-3 text-sm text-muted-foreground">Loading plan...</p>
           ) : (
             <>
-              <p className="mt-3 text-sm text-white/70">
+              <p className="mt-3 text-sm text-muted-foreground">
                 Current plan:{" "}
                 <span
                   className={`font-semibold ${
-                    isPro ? "text-blue-400" : isPastDue ? "text-yellow-400" : "text-white"
+                    isPro ? "text-blue-600" : isPastDue ? "text-[#b86700]" : "text-foreground"
                   }`}
                 >
                   {isPro ? "Pro" : isPastDue ? "Past Due" : "Free"}
@@ -205,14 +205,14 @@ function Settings() {
               </p>
 
               {isPastDue && (
-                <p className="mt-4 rounded-lg bg-yellow-500/10 p-3 text-sm text-yellow-300">
+                <p className="mt-4 rounded-2xl bg-[#ffd11a]/20 p-3 text-sm text-[#4a3b1c]">
                   Your last payment didn't go through, so Pro access is paused. Update your card
                   to restore it — Paystack will automatically retry the charge too.
                 </p>
               )}
 
               {billingError && (
-                <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+                <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
                   {billingError}
                 </p>
               )}
@@ -222,7 +222,6 @@ function Settings() {
                   <Button
                     onClick={handleManageBilling}
                     disabled={billingActionLoading}
-                    className="bg-blue-500 font-semibold text-black hover:bg-blue-400"
                   >
                     {billingActionLoading
                       ? "Loading..."
@@ -243,7 +242,7 @@ function Settings() {
                 <Button
                   onClick={handleUpgrade}
                   disabled={billingActionLoading}
-                  className="mt-4 bg-blue-500 font-semibold text-black hover:bg-blue-400"
+                  className="mt-4"
                 >
                   {billingActionLoading ? "Redirecting..." : "Upgrade to Pro — GH₵130/mo"}
                 </Button>
@@ -255,13 +254,13 @@ function Settings() {
         {/* Profile */}
         <form
           onSubmit={handleProfileSubmit}
-          className="rounded-2xl border border-white/10 bg-white/5 p-6"
+          className="rounded-3xl border border-border bg-card p-6"
         >
           <h2 className="text-xl font-semibold">Profile</h2>
 
           <div className="mt-4 space-y-4">
             <div>
-              <label className="text-sm text-white/70">Email</label>
+              <label className="text-sm text-foreground/70">Email</label>
               <input
                 type="email"
                 value={user?.email ?? ""}
@@ -271,7 +270,7 @@ function Settings() {
             </div>
 
             <div>
-              <label className="text-sm text-white/70">Full name</label>
+              <label className="text-sm text-foreground/70">Full name</label>
               <input
                 type="text"
                 value={fullName}
@@ -282,7 +281,7 @@ function Settings() {
             </div>
 
             <div>
-              <label className="text-sm text-white/70">Country of residence</label>
+              <label className="text-sm text-foreground/70">Country of residence</label>
               <input
                 type="text"
                 value={countryOfResidence}
@@ -295,13 +294,13 @@ function Settings() {
           </div>
 
           {profileError && (
-            <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+            <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
               {profileError}
             </p>
           )}
 
           {profileMessage && (
-            <p className="mt-4 rounded-lg bg-green-500/10 p-3 text-sm text-green-400">
+            <p className="mt-4 rounded-2xl bg-[#e2f6d5] p-3 text-sm text-[#054d28]">
               {profileMessage}
             </p>
           )}
@@ -309,7 +308,7 @@ function Settings() {
           <Button
             type="submit"
             disabled={profileLoading || profileSaving}
-            className="mt-6 bg-blue-500 font-semibold text-black hover:bg-blue-400"
+            className="mt-6"
           >
             {profileSaving ? "Saving..." : "Save Profile"}
           </Button>
@@ -318,12 +317,12 @@ function Settings() {
         {/* Password */}
         <form
           onSubmit={handlePasswordSubmit}
-          className="rounded-2xl border border-white/10 bg-white/5 p-6"
+          className="rounded-3xl border border-border bg-card p-6"
         >
           <h2 className="text-xl font-semibold">Change Password</h2>
 
           <div className="mt-4">
-            <label className="text-sm text-white/70">New password</label>
+            <label className="text-sm text-foreground/70">New password</label>
             <input
               type="password"
               value={newPassword}
@@ -334,13 +333,13 @@ function Settings() {
           </div>
 
           {passwordError && (
-            <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+            <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
               {passwordError}
             </p>
           )}
 
           {passwordMessage && (
-            <p className="mt-4 rounded-lg bg-green-500/10 p-3 text-sm text-green-400">
+            <p className="mt-4 rounded-2xl bg-[#e2f6d5] p-3 text-sm text-[#054d28]">
               {passwordMessage}
             </p>
           )}
@@ -348,22 +347,22 @@ function Settings() {
           <Button
             type="submit"
             disabled={passwordSaving}
-            className="mt-6 bg-blue-500 font-semibold text-black hover:bg-blue-400"
+            className="mt-6"
           >
             {passwordSaving ? "Updating..." : "Update Password"}
           </Button>
         </form>
 
         {/* Danger zone */}
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6">
-          <h2 className="text-xl font-semibold text-red-400">Delete Account</h2>
+        <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6">
+          <h2 className="text-xl font-semibold text-destructive">Delete Account</h2>
 
-          <p className="mt-2 text-sm text-white/60">
+          <p className="mt-2 text-sm text-muted-foreground">
             This permanently deletes your account and every application, document, and score
             associated with it. This cannot be undone.
           </p>
 
-          <label className="mt-4 block text-sm text-white/70">
+          <label className="mt-4 block text-sm text-foreground/70">
             Type DELETE to confirm
           </label>
 
@@ -375,7 +374,7 @@ function Settings() {
           />
 
           {deleteError && (
-            <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+            <p className="mt-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
               {deleteError}
             </p>
           )}
@@ -383,7 +382,7 @@ function Settings() {
           <Button
             onClick={handleDeleteAccount}
             disabled={deleteConfirmText !== "DELETE" || deleting}
-            className="mt-4 bg-red-500 font-semibold text-white hover:bg-red-400"
+            className="mt-4 bg-destructive text-white hover:bg-destructive/90"
           >
             {deleting ? "Deleting..." : "Permanently Delete My Account"}
           </Button>

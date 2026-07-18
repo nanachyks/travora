@@ -29,28 +29,28 @@ function Features() {
   return (
     <section
       id="features"
-      className="scroll-mt-24 border-t border-white/10 bg-black px-6 py-24 text-white"
+      className="scroll-mt-24 border-t border-border bg-card px-6 py-16 text-foreground sm:py-24"
     >
       <div className="mx-auto max-w-5xl">
-        <h2 className="text-center text-3xl font-bold md:text-4xl">
+        <h2 className="text-center text-3xl font-black md:text-4xl">
           Everything you need to prepare
         </h2>
 
-        <p className="mx-auto mt-3 max-w-xl text-center text-white/60">
+        <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
           Built around the documents and details real visa officers look for.
         </p>
 
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
+        <div className="mt-14 grid gap-6 sm:grid-cols-2">
           {features.map((feature) => (
             <div
               key={feature.title}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6"
+              className="rounded-3xl bg-secondary p-6"
             >
               <div className="text-2xl">{feature.icon}</div>
 
               <h3 className="mt-3 text-lg font-semibold">{feature.title}</h3>
 
-              <p className="mt-2 text-sm text-white/60">{feature.description}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{feature.description}</p>
             </div>
           ))}
         </div>
