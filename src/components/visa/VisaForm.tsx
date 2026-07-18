@@ -142,6 +142,7 @@ function VisaForm() {
                 <option>Visitor Visa</option>
                 <option>Student Visa</option>
                 <option>Business Visa</option>
+                <option>Work Visa</option>
               </select>
             </div>
 
@@ -161,6 +162,7 @@ function VisaForm() {
                 <option>Tourism</option>
                 <option>Business</option>
                 <option>Study</option>
+                <option>Work</option>
                 <option>Family Visit</option>
               </select>
             </div>

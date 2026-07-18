@@ -1,4 +1,4 @@
-export type VisaTypeKey = "Visitor Visa" | "Student Visa" | "Business Visa"
+export type VisaTypeKey = "Visitor Visa" | "Student Visa" | "Business Visa" | "Work Visa"
 
 export interface VisaRequirementProfile {
   /** Document types Travora checks for, in the order shown to the applicant. */
@@ -57,6 +57,24 @@ const VISA_REQUIREMENT_PROFILES: Record<VisaTypeKey, VisaRequirementProfile> = {
     ],
     minMonthlyIncomeUSD: 500,
     minAvailableFundsUSD: 500,
+  },
+  "Work Visa": {
+    documentChecklist: [
+      "Passport Bio Page",
+      "Visa Application Form",
+      "Job Offer Letter",
+      "Employment Contract",
+      "Educational Certificates",
+      "Police Clearance Certificate",
+      "Medical Examination Report",
+      "Bank Statement",
+    ],
+    // A confirmed job offer/sponsorship typically covers ongoing income,
+    // so the bar here is about relocation-readiness funds rather than a
+    // student-level cushion — lower than Student Visa, higher than a
+    // short Visitor trip.
+    minMonthlyIncomeUSD: 400,
+    minAvailableFundsUSD: 1500,
   },
 }
 
