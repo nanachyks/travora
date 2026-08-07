@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import ProfileStrength from "@/components/visa/ProfileStrength"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { calculateVisaScore } from "@/lib/visaScore"
 import { SUPPORTED_CURRENCIES } from "@/lib/currency"
 import type { VisaFormData } from "@/lib/types"
@@ -9,10 +9,18 @@ import type { VisaFormData } from "@/lib/types"
 function VisaForm() {
 
   const navigate = useNavigate()
+  const location = useLocation()
+
+  // The assistant hands off whatever the applicant already told it, so the
+  // conversation ends in a partly-filled form rather than a blank one.
+  const prefill = (location.state as {
+    prefill?: { destination?: string; visaType?: string }
+  } | null)?.prefill
+
   const [formData, setFormData] = useState<VisaFormData>({
     nationality: "Ghana",
-    destination: "United Kingdom",
-    visaType: "Visitor Visa",
+    destination: prefill?.destination ?? "United Kingdom",
+    visaType: prefill?.visaType ?? "Visitor Visa",
     purpose: "Tourism",
     duration: "2 weeks - 1 month",
 

@@ -1,5 +1,6 @@
 import Hero from "@/components/visa/Hero"
 import HowItWorks from "@/components/marketing/HowItWorks"
+import VisaAssistant from "@/components/visa/VisaAssistant"
 import DestinationExplorer from "@/components/marketing/DestinationExplorer"
 import Features from "@/components/marketing/Features"
 import Trust from "@/components/marketing/Trust"
@@ -17,6 +18,8 @@ function Home() {
       {/* Proof before pitch: the requirement data comes before the feature
           list, so a visitor sees Travora knows the subject before being
           asked to believe a claim about it. */}
+      <VisaAssistant />
+
       <DestinationExplorer />
 
       <Features />
