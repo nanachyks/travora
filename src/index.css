@@ -119,9 +119,34 @@ body {
   border-radius: 0.75rem;
   border: 1px solid var(--input);
   background: var(--card);
-  padding: 0.75rem;
+  padding: 0.75rem 1rem;
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+.input-style:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Native select arrows are drawn by the browser hard against the right
+   edge, and each engine positions them differently — Chrome, Firefox and
+   Safari all disagree. So the native arrow is suppressed and replaced
+   with our own chevron, inset a controlled 1rem from the edge with the
+   text padded clear of it. */
+select.input-style {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230e0f0c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem 1rem;
+}
+
+/* Edge/IE render a second arrow through the expand button. */
+select.input-style::-ms-expand {
+  display: none;
 }
 
 /* Display tier: track-tight, weight-driven hierarchy capped at 700.
