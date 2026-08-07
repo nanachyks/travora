@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
+import VisaAssistant from "@/components/visa/VisaAssistant"
 
 function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -10,6 +11,11 @@ function AppShell({ children }: { children: ReactNode }) {
       <div className="flex-1">{children}</div>
 
       <Footer />
+
+      {/* Mounted once here rather than per page, so it is reachable
+          everywhere — including mid-application, which is exactly when
+          questions come up. */}
+      <VisaAssistant />
     </div>
   )
 }
