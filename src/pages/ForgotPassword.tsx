@@ -31,8 +31,8 @@ function ForgotPassword() {
   if (sent) {
     return (
       <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
-        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center">
-          <h1 className="text-2xl font-black">Check your email</h1>
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center">
+          <h1 className="text-2xl font-bold">Check your email</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             If an account exists for {email}, we've sent a link to reset your password.
           </p>
@@ -50,9 +50,9 @@ function ForgotPassword() {
     <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-black">Reset your password</h1>
+        <h1 className="text-3xl font-bold">Reset your password</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Enter your email and we'll send you a link to reset your password.
         </p>

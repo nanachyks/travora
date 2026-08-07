@@ -4,7 +4,7 @@ import Footer from "@/components/layout/Footer"
 
 function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-[100dvh] flex-col bg-background text-foreground">
       <Navbar />
 
       <div className="flex-1">{children}</div>

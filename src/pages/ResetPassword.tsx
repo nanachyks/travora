@@ -61,8 +61,8 @@ function ResetPassword() {
   if (done) {
     return (
       <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
-        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center">
-          <h1 className="text-2xl font-black">Password updated</h1>
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center">
+          <h1 className="text-2xl font-bold">Password updated</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Your password has been changed successfully.
           </p>
@@ -80,8 +80,8 @@ function ResetPassword() {
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-center text-foreground">
-        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8">
-          <h1 className="text-2xl font-black">Invalid or expired link</h1>
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
+          <h1 className="text-2xl font-bold">Invalid or expired link</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Please request a new password reset link.
           </p>
@@ -100,9 +100,9 @@ function ResetPassword() {
     <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-black">Set a new password</h1>
+        <h1 className="text-3xl font-bold">Set a new password</h1>
 
         <div className="mt-6 space-y-4">
           <div>

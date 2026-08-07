@@ -38,14 +38,35 @@
   --color-score-weak-foreground: var(--score-weak-foreground);
   --color-score-warning: var(--score-warning);
   --color-score-warning-foreground: var(--score-warning-foreground);
+
+  /* Typography — Outfit for display/body, JetBrains Mono for every score,
+     percentage, and currency figure. Inter is banned (DESIGN.md §3). */
+  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+/* Motion is opt-out: every transition and entrance animation below is
+   suppressed when the viewer asks for reduced motion. DESIGN.md §8. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 :root {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
   color-scheme: light;
 
   /* Wise-inspired palette — see design-reference/wise-DESIGN.md */
@@ -60,7 +81,9 @@ html {
   --secondary: #e8ebe6;
   --secondary-foreground: #0e0f0c;
   --muted: #eef1ea;
-  --muted-foreground: #868685;
+  /* Darkened from #868685, which measured 3.4:1 on the sage canvas and
+     failed WCAG AA for body text. This reads ~7:1. DESIGN.md §2. */
+  --muted-foreground: #5f6058;
   --accent: #e2f6d5; /* primary-pale */
   --accent-foreground: #0e0f0c;
   --destructive: #d03238;
@@ -92,9 +115,74 @@ body {
 
 .input-style {
   width: 100%;
+  min-height: 2.75rem; /* 44px — WCAG touch target. DESIGN.md §7 */
   border-radius: 0.75rem;
   border: 1px solid var(--input);
   background: var(--card);
   padding: 0.75rem;
   color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Display tier: track-tight, weight-driven hierarchy capped at 700.
+   font-black (900) is banned — it reads as shouting. DESIGN.md §3 */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* Every score, percentage, and currency figure renders in mono with
+   tabular figures, so digits align and numbers read as measured. */
+.numeric {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section entrance — a 12px rise and fade, used on marketing surfaces.
+   Transform/opacity only, so it stays on the compositor. DESIGN.md §8 */
+@keyframes travora-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: travora-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Skeletal shimmer for loading states. Circular spinners are banned. */
+@keyframes travora-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--muted);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.6),
+    transparent
+  );
+  animation: travora-shimmer 1.4s infinite;
 }

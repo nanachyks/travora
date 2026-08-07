@@ -222,7 +222,7 @@ max-w-5xl
 >
 
 
-<h1 className="text-4xl font-black">
+<h1 className="text-4xl font-bold">
 
 Travora AI Visa Review Report
 
@@ -245,7 +245,7 @@ AI analysis of your visa application documents.
 
 {/* SCORE */}
 
-<Card title="📊 Visa Readiness Overview">
+<Card title="Visa Readiness Overview">
 
 
 <div
@@ -261,7 +261,7 @@ lg:grid-cols-4
 
 <div
 className="
-rounded-3xl
+rounded-2xl
 bg-secondary
 p-6
 text-center
@@ -279,7 +279,7 @@ AI Visa Readiness Score
 className="
 mt-3
 text-5xl
-font-black
+font-bold
 text-score-strong
 "
 >
@@ -311,7 +311,7 @@ Not a visa approval prediction.
 
 <div
 className="
-rounded-3xl
+rounded-2xl
 bg-secondary
 p-6
 text-center
@@ -329,7 +329,7 @@ Document Completion
 className="
 mt-3
 text-5xl
-font-black
+font-bold
 text-score-strong
 "
 >
@@ -363,7 +363,7 @@ text-muted-foreground
 
 <div
 className="
-rounded-3xl
+rounded-2xl
 bg-secondary
 p-6
 text-center
@@ -381,7 +381,7 @@ Profile Strength
 className="
 mt-3
 text-5xl
-font-black
+font-bold
 text-accent-foreground
 "
 >
@@ -416,7 +416,7 @@ Applicant profile quality
 
 <div
 className="
-rounded-3xl
+rounded-2xl
 bg-secondary
 p-6
 text-center
@@ -434,7 +434,7 @@ Document Readiness
 className="
 mt-3
 text-5xl
-font-black
+font-bold
 text-score-medium
 "
 >
@@ -470,7 +470,7 @@ Evidence quality assessment
 {/* APPLICANT PROFILE */}
 
 
-<Card title="👤 Applicant Profile">
+<Card title="Applicant Profile">
 
 
 <div
@@ -543,7 +543,7 @@ value={availableFundsLabel}
 
 
 
-<Card title="📌 Application Summary">
+<Card title="Application Summary">
 
 
 <p className="text-muted-foreground">
@@ -578,7 +578,7 @@ className={`rounded-full px-3 py-1 text-sm font-semibold ${riskColor}`}
 
 
 
-<Card title="📄 AI Document Detection">
+<Card title="AI Document Detection">
 
 
 {
@@ -664,7 +664,7 @@ No documents detected.
 
 
 
-<Card title="🔎 Extracted Applicant Information">
+<Card title="Extracted Applicant Information">
 
 
 <div
@@ -702,7 +702,7 @@ md:grid-cols-2
 
 
 
-<Card title="✅ Application Strengths">
+<Card title="Application Strengths">
 
 <List items={strengths}/>
 
@@ -711,14 +711,14 @@ md:grid-cols-2
 
 
 
-<Card title="⚠️ Issues & Risks">
+<Card title="Issues & Risks">
 
 <List items={issues}/>
 
 </Card>
 
 
-<Card title="⚖️ Consistency Check">
+<Card title="Consistency Check">
 
 {
 consistencyChecks.length > 0
@@ -738,7 +738,7 @@ No inconsistencies detected.
 </Card>
 
 
-<Card title="📂 Missing Documents">
+<Card title="Missing Documents">
 
 <List items={missingDocuments}/>
 
@@ -749,7 +749,7 @@ No inconsistencies detected.
 
 
 
-<Card title="💡 Recommendations">
+<Card title="Recommendations">
 
 <List items={recommendations}/>
 
@@ -843,7 +843,7 @@ navigate("/documents")
 }
 
 className="
-rounded-3xl
+rounded-2xl
 border
 border-input
 bg-card
@@ -866,7 +866,7 @@ onClick={handleDownload}
 disabled={isDownloading}
 
 className="
-rounded-3xl
+rounded-2xl
 border
 border-input
 bg-card
@@ -899,7 +899,7 @@ navigate(`/application/${applicationId}`)
 }
 
 className="
-rounded-3xl
+rounded-2xl
 border
 border-input
 bg-card
@@ -925,7 +925,7 @@ navigate("/")
 }
 
 className="
-rounded-3xl
+rounded-2xl
 bg-primary
 px-6
 py-3
@@ -970,7 +970,7 @@ return (
 <section
 className="
 mt-8
-rounded-3xl
+rounded-2xl
 border
 border-border
 bg-card

@@ -4,7 +4,7 @@ function PrivacyPolicy() {
   return (
     <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-4xl font-black">Privacy Policy</h1>
+        <h1 className="text-4xl font-bold">Privacy Policy</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
 
         <p className="mt-6 rounded-2xl bg-score-warning/20 p-4 text-sm text-score-warning-foreground">

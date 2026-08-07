@@ -7,6 +7,7 @@ import { createOcrWorker, readDocument } from "@/lib/documentReader"
 import { saveDocumentAnalysis } from "@/lib/documents"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
+import { FileText } from "lucide-react"
 
 
 
@@ -602,7 +603,7 @@ max-w-5xl
 
 
 <div className="
-rounded-3xl
+rounded-2xl
 border
 border-border
 bg-card
@@ -611,7 +612,7 @@ sm:p-8
 ">
 
 
-<h1 className="text-3xl font-black">
+<h1 className="text-3xl font-bold">
 
 Document Review
 
@@ -630,7 +631,7 @@ Travora AI identifies them from the document content.
 
 <div className="
 mt-8
-rounded-3xl
+rounded-2xl
 border-2
 border-dashed
 border-input
@@ -742,6 +743,9 @@ requiredDocuments.map(doc=>(
 key={doc}
 
 className="
+flex
+items-center
+gap-2.5
 rounded-2xl
 bg-secondary
 p-5
@@ -749,7 +753,8 @@ p-5
 
 >
 
-📄 {doc}
+<FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+<span>{doc}</span>
 
 </div>
 
@@ -780,7 +785,7 @@ isAnalyzing
 
 className="
 mt-10
-rounded-3xl
+rounded-2xl
 bg-primary
 px-8
 py-3

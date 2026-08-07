@@ -169,7 +169,7 @@ function Settings() {
     <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-2xl space-y-8">
         <div>
-          <h1 className="text-3xl font-black">Settings</h1>
+          <h1 className="text-3xl font-bold">Settings</h1>
           <p className="mt-2 text-muted-foreground">Manage your Travora account.</p>
         </div>
 
@@ -186,7 +186,7 @@ function Settings() {
         )}
 
         {/* Billing */}
-        <div className="rounded-3xl border border-border bg-card p-6">
+        <div className="rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-semibold">Billing</h2>
 
           {billingLoading ? (
@@ -254,7 +254,7 @@ function Settings() {
         {/* Profile */}
         <form
           onSubmit={handleProfileSubmit}
-          className="rounded-3xl border border-border bg-card p-6"
+          className="rounded-2xl border border-border bg-card p-6"
         >
           <h2 className="text-xl font-semibold">Profile</h2>
 
@@ -317,7 +317,7 @@ function Settings() {
         {/* Password */}
         <form
           onSubmit={handlePasswordSubmit}
-          className="rounded-3xl border border-border bg-card p-6"
+          className="rounded-2xl border border-border bg-card p-6"
         >
           <h2 className="text-xl font-semibold">Change Password</h2>
 
@@ -354,7 +354,7 @@ function Settings() {
         </form>
 
         {/* Danger zone */}
-        <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-6">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6">
           <h2 className="text-xl font-semibold text-destructive">Delete Account</h2>
 
           <p className="mt-2 text-sm text-muted-foreground">

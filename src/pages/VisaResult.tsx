@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { generateVisaAnalysis } from "@/lib/visaAnalysis"
 import { useAuth } from "@/context/AuthContext"
 import { saveApplication, savePendingApplication } from "@/lib/applications"
+import { Check, Lightbulb, TriangleAlert } from "lucide-react"
 
 function VisaResult() {
 
@@ -36,7 +37,7 @@ function VisaResult() {
       <div className="mx-auto max-w-4xl">
 
         <div className="
-          rounded-3xl
+          rounded-2xl
           border
           border-border
           bg-card
@@ -45,7 +46,7 @@ function VisaResult() {
         ">
 
 
-          <h1 className="text-3xl font-black">
+          <h1 className="text-3xl font-bold">
             Your Travora Visa Assessment
           </h1>
 
@@ -61,7 +62,7 @@ function VisaResult() {
 
           <div className="
             mt-8
-            rounded-3xl
+            rounded-2xl
             bg-secondary
             p-6
             text-center
@@ -73,7 +74,7 @@ function VisaResult() {
             </p>
 
 
-            <h2 className={`mt-3 text-6xl font-black ${tierTextColor}`}>
+            <h2 className={`mt-3 text-6xl font-bold ${tierTextColor}`}>
               {score}%
             </h2>
 
@@ -105,14 +106,15 @@ function VisaResult() {
 
 
             <div className="
-              rounded-3xl
+              rounded-2xl
               bg-secondary
               p-5
             ">
 
 
-              <h3 className="font-semibold">
-                ✅ Strengths
+              <h3 className="flex items-center gap-2 font-semibold">
+                <Check className="size-4 text-score-strong" aria-hidden />
+                Strengths
               </h3>
 
 
@@ -130,8 +132,9 @@ function VisaResult() {
 
                     analysis.strengths.map(
                       (item:string,index:number)=>(
-                        <li key={index}>
-                          ✓ {item}
+                        <li key={index} className="flex items-start gap-2.5">
+                          <Check className="mt-0.5 size-4 shrink-0 text-score-strong" aria-hidden />
+                          <span>{item}</span>
                         </li>
                       )
                     )
@@ -156,14 +159,15 @@ function VisaResult() {
 
 
             <div className="
-              rounded-3xl
+              rounded-2xl
               bg-secondary
               p-5
             ">
 
 
-              <h3 className="font-semibold">
-                ⚠ Areas To Improve
+              <h3 className="flex items-center gap-2 font-semibold">
+                <TriangleAlert className="size-4 text-score-medium" aria-hidden />
+                Areas To Improve
               </h3>
 
 
@@ -181,8 +185,9 @@ function VisaResult() {
 
                     analysis.risks.map(
                       (item:string,index:number)=>(
-                        <li key={index}>
-                          ⚠ {item}
+                        <li key={index} className="flex items-start gap-2.5">
+                          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-score-medium" aria-hidden />
+                          <span>{item}</span>
                         </li>
                       )
                     )
@@ -215,14 +220,15 @@ function VisaResult() {
 
           <div className="
             mt-8
-            rounded-3xl
+            rounded-2xl
             bg-secondary
             p-5
           ">
 
 
-            <h3 className="font-semibold">
-              📌 Recommendations
+            <h3 className="flex items-center gap-2 font-semibold">
+              <Lightbulb className="size-4 text-foreground" aria-hidden />
+              Recommendations
             </h3>
 
 
@@ -302,7 +308,7 @@ function VisaResult() {
 
               className="
               cursor-pointer
-              rounded-3xl
+              rounded-2xl
               bg-primary
               px-8
               py-3

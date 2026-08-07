@@ -52,9 +52,9 @@ function Login() {
     <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-black">Welcome back</h1>
+        <h1 className="text-3xl font-bold">Welcome back</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Log in to see your visa readiness dashboard.
         </p>

@@ -66,12 +66,12 @@ function VisaForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto max-w-6xl rounded-3xl border border-border bg-card p-4 sm:p-6"
+      className="mx-auto max-w-6xl rounded-2xl border border-border bg-card p-4 sm:p-6"
     >
       <div className="grid gap-6 md:grid-cols-2">
         {/* Travel Information */}
-        <section className="rounded-3xl bg-secondary p-5">
-          <h2 className="text-xl font-semibold">✈️ Travel Information</h2>
+        <section className="rounded-2xl bg-secondary p-5">
+          <h2 className="text-xl font-semibold">Travel Information</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Tell us about your planned journey.
           </p>
@@ -142,8 +142,8 @@ function VisaForm() {
         </section>
 
         {/* Employment */}
-        <section className="rounded-3xl bg-secondary p-5">
-          <h2 className="text-xl font-semibold">💼 Employment & Income</h2>
+        <section className="rounded-2xl bg-secondary p-5">
+          <h2 className="text-xl font-semibold">Employment &amp; Income</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Your financial stability helps determine application strength.
           </p>
@@ -212,8 +212,8 @@ function VisaForm() {
         </section>
 
         {/* Financial */}
-        <section className="rounded-3xl bg-secondary p-5">
-          <h2 className="text-xl font-semibold">💰 Financial Strength</h2>
+        <section className="rounded-2xl bg-secondary p-5">
+          <h2 className="text-xl font-semibold">Financial Strength</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Immigration officers review your ability to support your trip.
           </p>
@@ -249,8 +249,8 @@ function VisaForm() {
         </section>
 
         {/* Travel History */}
-        <section className="rounded-3xl bg-secondary p-5">
-          <h2 className="text-xl font-semibold">🌍 Travel History</h2>
+        <section className="rounded-2xl bg-secondary p-5">
+          <h2 className="text-xl font-semibold">Travel History</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Previous travel experience can strengthen your profile.
           </p>

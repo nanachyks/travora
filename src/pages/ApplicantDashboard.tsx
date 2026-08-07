@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
+import { Check, TriangleAlert } from "lucide-react"
 import { getApplication } from "@/lib/applications"
 import { getLatestDocumentAnalysis, listDocuments, type StoredDocument } from "@/lib/documents"
 import { getDocumentSignedUrl } from "@/lib/storage"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
+import { scoreTier } from "@/lib/visaScore"
 
 type DocumentsReviewedEntry = {
   fileName?: string
@@ -124,19 +126,21 @@ function ApplicantDashboard() {
     analysis?.riskLevel ??
     (displayScore >= 80 ? "Low" : displayScore >= 50 ? "Medium" : "High")
 
-  const scoreColor =
-    displayScore >= 80
-      ? "text-score-strong"
-      : displayScore >= 50
-      ? "text-score-medium"
-      : "text-destructive"
+  // Tier colours derive from scoreTier() so every score surface in the app
+  // agrees. See DESIGN.md — "The score must never lie."
+  const tier = scoreTier(displayScore)
 
-  const scoreBarColor =
-    displayScore >= 80
-      ? "bg-score-strong"
-      : displayScore >= 50
-      ? "bg-score-warning"
-      : "bg-destructive"
+  const scoreColor = {
+    strong: "text-score-strong",
+    medium: "text-score-medium",
+    weak: "text-destructive",
+  }[tier]
+
+  const scoreBarColor = {
+    strong: "bg-score-strong",
+    medium: "bg-score-warning",
+    weak: "bg-destructive",
+  }[tier]
 
   // Recompute document completion from whichever analysis we have, so it
   // survives a reload instead of resetting to 0/8.
@@ -186,10 +190,10 @@ function ApplicantDashboard() {
   return (
     <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-6xl">
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
           {/* Header */}
           <div>
-            <h1 className="text-3xl font-black">Your Travora Dashboard 👋</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Your Travora Dashboard</h1>
             <p className="mt-2 text-muted-foreground">
               Track your visa readiness and improve your application strength.
             </p>
@@ -198,10 +202,10 @@ function ApplicantDashboard() {
           {/* Summary Cards */}
           <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {/* Score */}
-            <div className="rounded-3xl bg-secondary p-5">
+            <div className="rounded-2xl bg-secondary p-5">
               <p className="text-muted-foreground">Visa Readiness Score</p>
 
-              <h2 className={`mt-3 text-5xl font-black ${scoreColor}`}>{displayScore}%</h2>
+              <h2 className={`numeric mt-3 text-5xl font-bold ${scoreColor}`}>{displayScore}%</h2>
 
               <p className="mt-2 text-sm text-muted-foreground">
                 {hasAiReview
@@ -211,16 +215,16 @@ function ApplicantDashboard() {
 
               {hasAiReview && initialScore !== displayScore && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Initial estimate before document review: {initialScore}%
+                  Initial estimate before document review: <span className="numeric">{initialScore}%</span>
                 </p>
               )}
             </div>
 
             {/* Documents */}
-            <div className="rounded-3xl bg-secondary p-5">
+            <div className="rounded-2xl bg-secondary p-5">
               <p className="text-muted-foreground">Documents Completed</p>
 
-              <h2 className="mt-3 text-4xl font-black">
+              <h2 className="numeric mt-3 text-4xl font-bold">
                 {documentsCompleted}/{requiredDocuments.length}
               </h2>
 
@@ -228,17 +232,17 @@ function ApplicantDashboard() {
             </div>
 
             {/* Risk */}
-            <div className="rounded-3xl bg-secondary p-5">
+            <div className="rounded-2xl bg-secondary p-5">
               <p className="text-muted-foreground">Application Risk</p>
 
-              <h2 className={`mt-3 text-4xl font-black ${scoreColor}`}>{riskLevel}</h2>
+              <h2 className={`mt-3 text-4xl font-bold ${scoreColor}`}>{riskLevel}</h2>
 
               <p className="mt-2 text-sm text-muted-foreground">Based on your current profile</p>
             </div>
           </div>
 
           {/* Progress Bar */}
-          <div className="mt-8 rounded-3xl bg-secondary p-6">
+          <div className="mt-8 rounded-2xl bg-secondary p-6">
             <div className="flex justify-between">
               <h2 className="text-xl font-semibold">Visa Preparation Progress</h2>
               <span className="text-muted-foreground">{displayScore}%</span>
@@ -253,7 +257,7 @@ function ApplicantDashboard() {
           </div>
 
           {/* Application Details */}
-          <div className="mt-8 rounded-3xl bg-secondary p-6">
+          <div className="mt-8 rounded-2xl bg-secondary p-6">
             <h2 className="text-xl font-semibold">Application Details</h2>
 
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
@@ -265,7 +269,7 @@ function ApplicantDashboard() {
           </div>
 
           {/* Uploaded Documents */}
-          <div className="mt-8 rounded-3xl bg-secondary p-6">
+          <div className="mt-8 rounded-2xl bg-secondary p-6">
             <h2 className="text-xl font-semibold">Uploaded Documents</h2>
 
             {documentsLoading ? (
@@ -304,17 +308,31 @@ function ApplicantDashboard() {
           </div>
 
           {/* AI Recommendations */}
-          <div className="mt-8 rounded-3xl bg-secondary p-6">
+          <div className="mt-8 rounded-2xl bg-secondary p-6">
             <h2 className="text-xl font-semibold">AI Recommendations</h2>
 
             <ul className="mt-4 space-y-3 text-muted-foreground">
               {recommendations.length ? (
-                recommendations.map((item, index) => <li key={index}>✓ {item}</li>)
+                recommendations.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-score-strong" aria-hidden />
+                    <span>{item}</span>
+                  </li>
+                ))
               ) : (
                 <>
-                  <li>⚠ Upload supporting documents</li>
-                  <li>✓ Strengthen financial evidence</li>
-                  <li>✓ Review travel history</li>
+                  <li className="flex items-start gap-2.5">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0 text-score-medium" aria-hidden />
+                    <span>Upload supporting documents</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-score-strong" aria-hidden />
+                    <span>Strengthen financial evidence</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-score-strong" aria-hidden />
+                    <span>Review travel history</span>
+                  </li>
                 </>
               )}
             </ul>
@@ -328,14 +346,14 @@ function ApplicantDashboard() {
                   state: { formData, applicationId: id },
                 })
               }
-              className="rounded-3xl bg-primary px-8 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition"
+              className="rounded-2xl bg-primary px-8 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition"
             >
               Review Documents
             </button>
 
             <button
               onClick={() => navigate("/check")}
-              className="rounded-3xl border border-input bg-card px-8 py-3 font-semibold hover:bg-secondary transition"
+              className="rounded-2xl border border-input bg-card px-8 py-3 font-semibold hover:bg-secondary transition"
             >
               New Assessment
             </button>

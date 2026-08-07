@@ -62,8 +62,8 @@ function Register() {
   if (submitted) {
     return (
       <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
-        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-center">
-          <h1 className="text-2xl font-black">Check your email</h1>
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center">
+          <h1 className="text-2xl font-bold">Check your email</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             We sent a confirmation link to {email}. Confirm your account, then log in.
           </p>
@@ -82,9 +82,9 @@ function Register() {
     <div className="flex min-h-screen items-center justify-center pt-24 bg-background px-6 text-foreground">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-3xl border border-border bg-card p-8"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-8"
       >
-        <h1 className="text-3xl font-black">Create your account</h1>
+        <h1 className="text-3xl font-bold">Create your account</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Start tracking your visa application readiness.
         </p>
