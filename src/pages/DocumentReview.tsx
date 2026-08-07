@@ -7,7 +7,7 @@ import { createOcrWorker, readDocument } from "@/lib/documentReader"
 import { saveDocumentAnalysis } from "@/lib/documents"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
-import { FileText } from "lucide-react"
+import { FileText, Upload } from "lucide-react"
 
 
 
@@ -631,16 +631,24 @@ Travora AI identifies them from the document content.
 
 <div className="
 mt-8
+overflow-hidden
 rounded-2xl
 border-2
 border-dashed
 border-input
 bg-secondary
-p-10
+p-6
+sm:p-10
 ">
 
 
+{/* The native file input sizes itself to the selected filename, which
+    overflows the dashed container on narrow screens. It is visually
+    hidden and driven by the label below instead; selected files are
+    listed underneath, where long names truncate cleanly. */}
 <input
+
+id="document-upload"
 
 type="file"
 
@@ -650,7 +658,38 @@ accept=".pdf,.jpg,.jpeg,.png"
 
 onChange={handleFileChange}
 
+className="sr-only"
+
 />
+
+
+<label
+
+htmlFor="document-upload"
+
+className="
+inline-flex
+min-h-11
+cursor-pointer
+items-center
+justify-center
+gap-2
+rounded-full
+bg-primary
+px-5
+text-sm
+font-semibold
+text-primary-foreground
+transition-all
+active:translate-y-px
+"
+
+>
+
+<Upload className="size-4 shrink-0" aria-hidden />
+Choose files
+
+</label>
 
 
 <p className="
@@ -674,7 +713,9 @@ key={index}
 className="
 mt-4
 flex
+items-center
 justify-between
+gap-3
 rounded-xl
 border
 border-border
@@ -683,7 +724,7 @@ p-3
 "
 >
 
-<span>
+<span className="min-w-0 flex-1 truncate text-sm" title={file.name}>
 
 {file.name}
 
@@ -692,11 +733,19 @@ p-3
 
 <button
 
+type="button"
+
 onClick={()=>
 removeFile(index)
 }
 
-className="text-destructive"
+className="
+min-h-11
+shrink-0
+px-2
+text-sm
+text-destructive
+"
 
 >
 

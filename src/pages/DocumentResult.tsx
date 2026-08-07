@@ -604,7 +604,7 @@ p-4
 >
 
 
-<p className="font-semibold">
+<p className="font-semibold break-words">
 
 {doc.fileName}
 

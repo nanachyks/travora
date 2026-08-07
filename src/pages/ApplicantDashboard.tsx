@@ -283,18 +283,22 @@ function ApplicantDashboard() {
                 {documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex items-center justify-between rounded-2xl bg-card p-3"
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3"
                   >
-                    <div>
-                      <p className="text-sm">{doc.file_name}</p>
-                      <p className="text-xs text-muted-foreground">{doc.document_type ?? "Unclassified"}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm" title={doc.file_name}>
+                        {doc.file_name}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {doc.document_type ?? "Unclassified"}
+                      </p>
                     </div>
 
                     {doc.storage_path ? (
                       <button
                         onClick={() => handleViewDocument(doc)}
                         disabled={openingDocId === doc.id}
-                        className="text-sm text-score-strong hover:underline disabled:opacity-50"
+                        className="min-h-11 shrink-0 px-2 text-sm text-score-strong hover:underline disabled:opacity-50"
                       >
                         {openingDocId === doc.id ? "Opening..." : "View"}
                       </button>
