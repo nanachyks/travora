@@ -6,8 +6,9 @@ import { useAuth } from "@/context/AuthContext"
 
 const SECTION_LINKS = [
   { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
+  { href: "#requirements", label: "Requirements" },
   { href: "#pricing", label: "Pricing" },
+  { href: "#faq", label: "FAQ" },
 ]
 
 /**

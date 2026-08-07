@@ -1,16 +1,56 @@
+import { useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ShieldCheck, TriangleAlert } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  DESTINATIONS,
+  getVisaRequirementProfile,
+  type DestinationKey,
+} from "@/lib/visaRequirements"
 
 /**
- * Asymmetric hero: copy on the left, a real product artefact on the right.
+ * Example scenario driving the hero card.
  *
- * Travora's whole proposition is "see your readiness score" — so the score
- * card is rendered here rather than described. Centered, text-only heroes
- * and second "Learn more" CTAs are banned. See DESIGN.md §5.
+ * These are fixed, deliberately imperfect stand-in figures for an
+ * illustrative applicant — not a computed result and not the visitor's own
+ * data. The shortfall is derived from the destination's real threshold so
+ * the number always agrees with the requirement data, but the card is
+ * labelled as an example throughout so it can never read as a real score.
  */
+const EXAMPLE_SCORE = 72
+const EXAMPLE_FUNDS_USD = 2_400
+const USD_TO_GHS = 14.5
+
 function Hero() {
   const navigate = useNavigate()
+  const [destination, setDestination] = useState<DestinationKey>("Canada")
+
+  const profile = useMemo(
+    () => getVisaRequirementProfile("Student Visa", destination),
+    [destination]
+  )
+
+  // Shortfall against this destination's real student-visa threshold,
+  // shown in cedis because that is the primary market.
+  const shortfallGhs = useMemo(() => {
+    const gap = profile.minAvailableFundsUSD - EXAMPLE_FUNDS_USD
+    if (gap <= 0) return null
+
+    return new Intl.NumberFormat("en-GH", {
+      style: "currency",
+      currency: "GHS",
+      maximumFractionDigits: 0,
+    }).format(gap * USD_TO_GHS)
+  }, [profile.minAvailableFundsUSD])
+
+  // The second outstanding item is drawn from the destination's own
+  // checklist, so it is never a document that destination doesn't ask for.
+  const secondGap = useMemo(() => {
+    const preferred = profile.documentChecklist.find((document) =>
+      /acceptance|admission|offer|enrol/i.test(document)
+    )
+    return preferred ?? profile.documentChecklist[1] ?? "Bank Statement"
+  }, [profile.documentChecklist])
 
   return (
     <section className="relative flex min-h-[100dvh] items-center overflow-hidden bg-background px-6 pt-24 pb-16">
@@ -46,36 +86,54 @@ function Hero() {
           </p>
         </div>
 
-        {/* Product artefact — an example readiness card, not a real result */}
+        {/* Example readiness card */}
         <div className="animate-rise [animation-delay:120ms]">
-          <div
-            role="img"
-            aria-label="Example Travora readiness card showing a score of 72 out of 100 for a Canada student visa, with two items still outstanding."
-            className="rounded-2xl border border-border bg-card p-6 shadow-[0_24px_50px_-20px_rgba(14,15,12,0.18)] sm:p-7"
-          >
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_24px_50px_-20px_rgba(14,15,12,0.18)] sm:p-7">
             <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                   Example readiness
                 </p>
-                <p className="mt-1.5 font-semibold">Canada · Student visa</p>
+
+                <label htmlFor="hero-destination" className="sr-only">
+                  Preview a destination
+                </label>
+
+                <select
+                  id="hero-destination"
+                  value={destination}
+                  onChange={(event) =>
+                    setDestination(event.target.value as DestinationKey)
+                  }
+                  className="input-style mt-2 font-semibold"
+                >
+                  {DESTINATIONS.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Student visa
+                </p>
               </div>
 
-              <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
+              <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">
                 Needs work
               </span>
             </div>
 
-            <div className="mt-7">
+            <div className="mt-6">
               <div className="flex items-baseline gap-2">
-                <span className="numeric text-5xl font-bold text-score-medium">72</span>
+                <span className="numeric text-5xl font-bold text-score-medium">
+                  {EXAMPLE_SCORE}
+                </span>
                 <span className="numeric text-lg text-muted-foreground">/100</span>
               </div>
 
               <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-border">
                 <div
-                  className="h-full rounded-full bg-score-warning"
-                  style={{ width: "72%" }}
+                  className="h-full rounded-full bg-score-warning transition-[width] duration-700 ease-out"
+                  style={{ width: `${EXAMPLE_SCORE}%` }}
                 />
               </div>
 
@@ -85,22 +143,39 @@ function Hero() {
               </p>
             </div>
 
-            <div className="mt-7 space-y-3 border-t border-border pt-6">
+            <div
+              key={destination}
+              className="animate-rise mt-6 space-y-3 border-t border-border pt-6"
+            >
               <p className="text-sm font-semibold">Still outstanding</p>
 
-              <div className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-score-medium" aria-hidden />
-                <span>
-                  Proof of funds is{" "}
-                  <span className="numeric font-medium text-foreground">GH₵14,200</span>{" "}
-                  below the threshold for this visa
-                </span>
-              </div>
+              {shortfallGhs && (
+                <div className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                  <TriangleAlert
+                    className="mt-0.5 size-4 shrink-0 text-score-medium"
+                    aria-hidden
+                  />
+                  <span>
+                    Proof of funds is{" "}
+                    <span className="numeric font-medium text-foreground">
+                      {shortfallGhs}
+                    </span>{" "}
+                    below the threshold for this visa
+                  </span>
+                </div>
+              )}
 
               <div className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-score-medium" aria-hidden />
-                <span>No letter of acceptance detected in your uploads</span>
+                <TriangleAlert
+                  className="mt-0.5 size-4 shrink-0 text-score-medium"
+                  aria-hidden
+                />
+                <span>No {secondGap.toLowerCase()} detected in your uploads</span>
               </div>
+
+              <p className="pt-1 text-xs text-muted-foreground/80">
+                Illustrative example, not a real assessment.
+              </p>
             </div>
           </div>
         </div>

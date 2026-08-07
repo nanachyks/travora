@@ -62,6 +62,33 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    // Storage objects are NOT covered by the database cascade below — the
+    // "documents" bucket would otherwise keep every uploaded passport and
+    // bank statement after the account was gone. Files live under a
+    // "<user id>/" prefix (see src/lib/storage.ts), so we clear that
+    // prefix first, while we still have the id.
+    const { data: userFiles, error: listError } = await supabase.storage
+      .from("documents")
+      .list(user.id, { limit: 1000 })
+
+    if (listError) {
+      // Don't block account deletion on a storage listing failure, but do
+      // surface it — orphaned documents are a privacy issue worth seeing.
+      console.error("delete-account: failed to list storage objects:", listError)
+      await reportError(listError, { function: "delete-account", stage: "list" })
+    } else if (userFiles && userFiles.length > 0) {
+      const paths = userFiles.map((file) => `${user.id}/${file.name}`)
+
+      const { error: removeError } = await supabase.storage
+        .from("documents")
+        .remove(paths)
+
+      if (removeError) {
+        console.error("delete-account: failed to remove storage objects:", removeError)
+        await reportError(removeError, { function: "delete-account", stage: "remove" })
+      }
+    }
+
     // Deleting the auth.users row cascades to profiles, applications,
     // visa_scores, documents, document_analyses, and usage_logs via the
     // "on delete cascade" foreign keys already defined on each table.
