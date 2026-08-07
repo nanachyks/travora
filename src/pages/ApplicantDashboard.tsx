@@ -8,7 +8,7 @@ import { getVisaRequirementProfile } from "@/lib/visaRequirements"
 import { scoreTier } from "@/lib/visaScore"
 import {
   getFreeUsage,
-  getUnlockPrice,
+  getUnlockQuote,
   isApplicationUnlocked,
   startCheckout,
   UNLOCK_PRICE_GHS,
@@ -66,6 +66,8 @@ function ApplicantDashboard() {
   // Starts at the fallback and is replaced by the real configured amount,
   // so the button never quotes a price Paystack won't charge.
   const [unlockPrice, setUnlockPrice] = useState(UNLOCK_PRICE_GHS)
+  // Defaults to "live" so a failed quote never disguises a real charge.
+  const [payMode, setPayMode] = useState<"test" | "live">("live")
 
   useEffect(() => {
     if (location.state?.formData || !id) return
@@ -132,7 +134,10 @@ function ApplicantDashboard() {
       .then(setFreeUsage)
       .catch((error) => console.error("Failed to load usage:", error))
 
-    getUnlockPrice().then(setUnlockPrice)
+    getUnlockQuote().then((quote) => {
+      setUnlockPrice(quote.price)
+      setPayMode(quote.mode)
+    })
     // justUnlocked re-runs this straight after the Paystack redirect, so the
     // banner and button settle once the webhook has landed.
   }, [id, justUnlocked])
@@ -284,11 +289,19 @@ function ApplicantDashboard() {
                   </p>
                 </div>
 
-                <Button onClick={handleUnlock} disabled={unlockLoading}>
-                  {unlockLoading
-                    ? "Redirecting..."
-                    : `Unlock — GH₵${unlockPrice}`}
-                </Button>
+                <div className="flex flex-col items-end gap-2">
+                  <Button onClick={handleUnlock} disabled={unlockLoading}>
+                    {unlockLoading
+                      ? "Redirecting..."
+                      : `Unlock — GH₵${unlockPrice}`}
+                  </Button>
+
+                  {payMode === "test" && (
+                    <span className="rounded-full bg-score-warning/20 px-2.5 py-1 text-xs font-medium text-score-warning-foreground">
+                      Paystack test mode — no real payment
+                    </span>
+                  )}
+                </div>
               </div>
 
               {justUnlocked && (

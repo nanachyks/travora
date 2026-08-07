@@ -71,8 +71,19 @@ export async function getSubscriptionStatus(): Promise<SubscriptionStatus> {
  */
 export const UNLOCK_PRICE_GHS = 45
 
-/** Asks the edge function what an unlock actually costs right now. */
-export async function getUnlockPrice(): Promise<number> {
+export type UnlockQuote = {
+  price: number
+  /**
+   * Which Paystack key the server holds. "test" means charges are
+   * simulated; "live" means real money moves. Paystack's own dashboard
+   * toggle does not affect this — only the configured key does — so this
+   * is the one reliable signal, and the UI surfaces it before anyone pays.
+   */
+  mode: "test" | "live"
+}
+
+/** Asks the edge function what an unlock costs and which key is in use. */
+export async function getUnlockQuote(): Promise<UnlockQuote> {
   try {
     const { data, error } = await supabase.functions.invoke("create-paystack-transaction", {
       body: { action: "quote" },
@@ -81,11 +92,23 @@ export async function getUnlockPrice(): Promise<number> {
     if (error) throw error
 
     const major = Number(data?.amountMajor)
-    return Number.isFinite(major) && major > 0 ? major : UNLOCK_PRICE_GHS
+
+    return {
+      price: Number.isFinite(major) && major > 0 ? major : UNLOCK_PRICE_GHS,
+      // Anything other than an explicit "test" is treated as live. Failing
+      // toward "real money" means we never hide a live charge behind a
+      // reassuring test badge.
+      mode: data?.mode === "test" ? "test" : "live",
+    }
   } catch (err) {
-    console.error("Failed to fetch unlock price, using fallback:", err)
-    return UNLOCK_PRICE_GHS
+    console.error("Failed to fetch unlock quote, using fallback:", err)
+    return { price: UNLOCK_PRICE_GHS, mode: "live" }
   }
+}
+
+/** Convenience wrapper for surfaces that only display the price. */
+export async function getUnlockPrice(): Promise<number> {
+  return (await getUnlockQuote()).price
 }
 
 /** Free AI document analyses included per account, over its lifetime.

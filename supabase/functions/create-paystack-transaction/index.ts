@@ -57,12 +57,19 @@ Deno.serve(async (req: Request) => {
     // public information shown on the marketing page to signed-out visitors,
     // and it lets the UI display exactly what will be charged instead of a
     // hardcoded number that can silently drift from the secret.
+    //
+    // `mode` reports which Paystack key is configured, derived from its
+    // prefix — never the key itself. This matters because Paystack's
+    // dashboard toggle does NOT control API behaviour: the key does. Without
+    // this, a live key looks identical to a test key from the outside, and
+    // "test" payments quietly charge real money.
     if (body?.action === "quote") {
       return new Response(
         JSON.stringify({
           amount: PAYSTACK_UNLOCK_AMOUNT,
           amountMajor: PAYSTACK_UNLOCK_AMOUNT / 100,
           currency: "GHS",
+          mode: PAYSTACK_SECRET_KEY.startsWith("sk_test_") ? "test" : "live",
         }),
         { headers: jsonHeaders }
       )
