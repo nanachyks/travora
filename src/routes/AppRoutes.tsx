@@ -16,10 +16,14 @@ import PrivacyPolicy from "@/pages/PrivacyPolicy"
 import TermsOfService from "@/pages/TermsOfService"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AppShell from "@/components/layout/AppShell"
+import ScrollManager from "@/components/layout/ScrollManager"
 
 function AppRoutes() {
   return (
     <BrowserRouter>
+      {/* Must sit inside BrowserRouter — it reads the current location. */}
+      <ScrollManager />
+
       <AppShell>
         <Routes>
           <Route path="/" element={<Home />} />

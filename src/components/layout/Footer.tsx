@@ -10,7 +10,7 @@ const PRODUCT_LINKS = [
 const COMPANY_LINKS = [
   { to: "/#how-it-works", label: "How it works" },
   { to: "/#features", label: "Features" },
-  { to: "/#privacy", label: "Data handling" },
+  { to: "/#data-handling", label: "Data handling" },
 ]
 
 const LEGAL_LINKS = [
@@ -37,18 +37,9 @@ function FooterColumn({
       <ul className="mt-4 space-y-3">
         {links.map((link) => (
           <li key={link.to}>
-            {/* Hash targets use a plain anchor: react-router's Link does not
-                scroll to a fragment, so "/#pricing" from another route would
-                land at the top of the home page and appear broken. */}
-            {link.to.includes("#") ? (
-              <a href={link.to} className={LINK_CLASS}>
-                {link.label}
-              </a>
-            ) : (
-              <Link to={link.to} className={LINK_CLASS}>
-                {link.label}
-              </Link>
-            )}
+            <Link to={link.to} className={LINK_CLASS}>
+              {link.label}
+            </Link>
           </li>
         ))}
       </ul>

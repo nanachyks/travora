@@ -4,11 +4,15 @@ import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/AuthContext"
 
+// Absolute ("/#pricing"), not bare ("#pricing"). A bare fragment resolves
+// against the current route, so from /settings it became /settings#pricing
+// — a URL that matches nothing and scrolls nowhere. The navbar renders on
+// every page, so every one of these was dead outside the home page.
 const SECTION_LINKS = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#requirements", label: "Requirements" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
+  { to: "/#how-it-works", label: "How it works" },
+  { to: "/#requirements", label: "Requirements" },
+  { to: "/#pricing", label: "Pricing" },
+  { to: "/#faq", label: "FAQ" },
 ]
 
 /**
@@ -59,13 +63,13 @@ function Navbar() {
         {/* Desktop */}
         <div className="hidden items-center gap-8 md:flex">
           {SECTION_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
+            <Link
+              key={link.to}
+              to={link.to}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
 
@@ -115,14 +119,14 @@ function Navbar() {
         >
           <div className="flex flex-col gap-1">
             {SECTION_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
+              <Link
+                key={link.to}
+                to={link.to}
                 onClick={() => setOpen(false)}
                 className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
 

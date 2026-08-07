@@ -47,7 +47,7 @@ const guarantees: {
 
 function Trust() {
   return (
-    <section id="privacy" className="surface-ink scroll-mt-24 px-6 py-16 sm:py-24">
+    <section id="data-handling" className="surface-ink scroll-mt-24 px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
