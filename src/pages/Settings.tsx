@@ -10,11 +10,15 @@ import {
   cancelSubscription,
   getFreeUsage,
   getSubscriptionStatus,
-  getUnlockPrice,
+  getUnlockQuote,
+  listUnlockedApplicationIds,
   openBillingPortal,
+  startCheckout,
   UNLOCK_PRICE_GHS,
   type FreeUsage,
 } from "@/lib/billing"
+import { listApplications } from "@/lib/applications"
+import { LockOpen } from "lucide-react"
 
 function Settings() {
   const { user, updatePassword, signOut } = useAuth()
@@ -29,6 +33,17 @@ function Settings() {
   const [billingError, setBillingError] = useState<string | null>(null)
   const [freeUsage, setFreeUsage] = useState<FreeUsage | null>(null)
   const [unlockPrice, setUnlockPrice] = useState(UNLOCK_PRICE_GHS)
+  // Defaults to "live" so a failed quote never disguises a real charge.
+  const [payMode, setPayMode] = useState<"test" | "live">("live")
+
+  // Unlocks are per application, so Settings lists them rather than showing
+  // a single account-wide upgrade button — there is no such thing here.
+  const [applications, setApplications] = useState<
+    { id: string; destination_country: string; visa_type: string | null }[]
+  >([])
+  const [unlockedIds, setUnlockedIds] = useState<Set<string>>(new Set())
+  const [unlockingId, setUnlockingId] = useState<string | null>(null)
+
   const checkoutResult = searchParams.get("checkout")
   const isPastDue = subStatus === "past_due"
 
@@ -76,9 +91,30 @@ function Settings() {
       getFreeUsage()
         .then(setFreeUsage)
         .catch((err) => console.error("Failed to load usage:", err)),
-      getUnlockPrice().then(setUnlockPrice),
+      getUnlockQuote().then((quote) => {
+        setUnlockPrice(quote.price)
+        setPayMode(quote.mode)
+      }),
+      listApplications()
+        .then((rows) => setApplications((rows ?? []) as typeof applications))
+        .catch((err) => console.error("Failed to load applications:", err)),
+      listUnlockedApplicationIds()
+        .then(setUnlockedIds)
+        .catch((err) => console.error("Failed to load unlocks:", err)),
     ]).finally(() => setBillingLoading(false))
   }, [checkoutResult])
+
+  async function handleUnlockApplication(applicationId: string) {
+    setBillingError(null)
+    setUnlockingId(applicationId)
+
+    try {
+      await startCheckout(applicationId)
+    } catch (err) {
+      setUnlockingId(null)
+      setBillingError(err instanceof Error ? err.message : "Couldn't start checkout.")
+    }
+  }
 
   async function handleManageBilling() {
     setBillingError(null)
@@ -240,13 +276,73 @@ function Settings() {
                       : `You've used your free analyses. Unlock an application for GH₵${unlockPrice} to continue — a single payment, not a subscription.`}
                   </p>
 
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate("/dashboard")}
-                    className="mt-4"
-                  >
-                    Go to my applications
-                  </Button>
+                  {payMode === "test" && (
+                    <p className="mt-4 rounded-xl bg-score-warning/20 px-3 py-2 text-xs font-medium text-score-warning-foreground">
+                      Paystack is in test mode — unlocking here will not charge
+                      real money.
+                    </p>
+                  )}
+
+                  <div className="mt-6 border-t border-border pt-5">
+                    <h3 className="text-sm font-semibold">Your applications</h3>
+
+                    {applications.length === 0 ? (
+                      <div className="mt-3">
+                        <p className="text-sm text-muted-foreground">
+                          You have no applications yet. Run a readiness check
+                          first — unlocks are bought per application.
+                        </p>
+                        <Button
+                          variant="outline"
+                          onClick={() => navigate("/check")}
+                          className="mt-3"
+                        >
+                          Run a check
+                        </Button>
+                      </div>
+                    ) : (
+                      <ul className="mt-3 space-y-2">
+                        {applications.map((application) => {
+                          const isUnlocked = unlockedIds.has(application.id)
+
+                          return (
+                            <li
+                              key={application.id}
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium">
+                                  {application.destination_country}
+                                </p>
+                                <p className="truncate text-xs text-muted-foreground">
+                                  {application.visa_type ?? "Visa"}
+                                </p>
+                              </div>
+
+                              {isUnlocked ? (
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+                                  <LockOpen className="size-3.5" aria-hidden />
+                                  Unlocked
+                                </span>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  onClick={() =>
+                                    handleUnlockApplication(application.id)
+                                  }
+                                  disabled={unlockingId !== null}
+                                >
+                                  {unlockingId === application.id
+                                    ? "Redirecting..."
+                                    : `Unlock — GH₵${unlockPrice}`}
+                                </Button>
+                              )}
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+                  </div>
                 </>
               )}
 

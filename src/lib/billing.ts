@@ -154,6 +154,28 @@ export async function getFreeUsage(): Promise<FreeUsage> {
   }
 }
 
+/**
+ * Every application this user has already unlocked, as a Set for O(1)
+ * lookups. One round trip instead of one per application — the Settings
+ * list would otherwise fan out a query per row.
+ */
+export async function listUnlockedApplicationIds(): Promise<Set<string>> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return new Set()
+
+  const { data, error } = await supabase
+    .from("application_unlocks")
+    .select("application_id")
+    .eq("user_id", user.id)
+
+  if (error) throw error
+
+  return new Set((data ?? []).map((row) => row.application_id as string))
+}
+
 /** True when this specific application has been unlocked by a payment. */
 export async function isApplicationUnlocked(applicationId: string): Promise<boolean> {
   const {
