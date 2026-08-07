@@ -111,6 +111,45 @@ export async function getUnlockPrice(): Promise<number> {
   return (await getUnlockQuote()).price
 }
 
+export type VerifyResult = {
+  status:
+    | "success"
+    | "pending"
+    | "abandoned"
+    | "underpaid"
+    | "not_found"
+    | "unknown"
+  unlocked: boolean
+  applicationId?: string
+}
+
+/**
+ * Confirms a payment directly with Paystack using the reference it returns
+ * on the callback redirect, and creates the unlock if the charge landed.
+ *
+ * This is a second, independent path to the same outcome as the webhook.
+ * Relying on one webhook delivery means any delivery failure leaves a
+ * paying customer with nothing; with both, either one is enough.
+ *
+ * "pending" is expected for mobile money, which settles after the payer
+ * approves on their phone — often after the browser has already returned.
+ */
+export async function verifyPayment(reference: string): Promise<VerifyResult> {
+  const { data, error } = await supabase.functions.invoke("create-paystack-transaction", {
+    body: { action: "verify", reference },
+  })
+
+  if (error) {
+    throw new Error(await extractFunctionErrorMessage(error, "Couldn't verify the payment."))
+  }
+
+  return {
+    status: data?.status ?? "unknown",
+    unlocked: !!data?.unlocked,
+    applicationId: data?.applicationId,
+  }
+}
+
 /** Free AI document analyses included per account, over its lifetime.
  *  Mirrors FREE_ANALYSIS_ALLOWANCE in the analyze-document function. */
 export const FREE_ANALYSIS_ALLOWANCE = 10

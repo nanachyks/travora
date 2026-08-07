@@ -97,6 +97,107 @@ Deno.serve(async (req: Request) => {
       })
     }
 
+    // --- Verify a completed payment by reference ---
+    //
+    // The webhook is the primary path from payment to unlock, but it is a
+    // single delivery from a third party: a misconfigured URL, downtime, or
+    // a dropped request means a customer pays and gets nothing, and we only
+    // find out when they complain. This is the second path — Paystack
+    // returns the reference on the callback redirect, and we confirm the
+    // charge directly. Either path succeeding is enough; the unique
+    // constraint makes both running harmless.
+    if (body?.action === "verify") {
+      const reference = body?.reference
+
+      if (!reference || typeof reference !== "string") {
+        return new Response(JSON.stringify({ error: "reference is required" }), {
+          status: 400,
+          headers: jsonHeaders,
+        })
+      }
+
+      const verifyResponse = await fetch(
+        `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+        { headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` } }
+      )
+
+      const verifyJson = await verifyResponse.json()
+
+      if (!verifyResponse.ok || !verifyJson.status) {
+        return new Response(
+          JSON.stringify({ status: "unknown", unlocked: false }),
+          { status: 200, headers: jsonHeaders }
+        )
+      }
+
+      const data = verifyJson.data ?? {}
+      const meta = data.metadata ?? {}
+
+      // The reference is guessable, so ownership is checked against the
+      // metadata we set at initialization — never trust the caller to tell
+      // us whose payment this is. Without this, anyone could unlock their
+      // own application using someone else's reference.
+      if (
+        meta.purpose !== "application_unlock" ||
+        meta.supabase_user_id !== user.id ||
+        !meta.application_id
+      ) {
+        return new Response(
+          JSON.stringify({ status: "not_found", unlocked: false }),
+          { status: 200, headers: jsonHeaders }
+        )
+      }
+
+      // Mobile money in Ghana settles asynchronously: the payer approves on
+      // their phone, which can land after the browser has already returned.
+      // "pending" is a normal intermediate state, not a failure — the client
+      // polls, and the webhook usually resolves it first.
+      if (data.status !== "success") {
+        return new Response(
+          JSON.stringify({
+            status: data.status === "abandoned" ? "abandoned" : "pending",
+            unlocked: false,
+          }),
+          { status: 200, headers: jsonHeaders }
+        )
+      }
+
+      // Don't honour an underpayment.
+      if (Number(data.amount) < PAYSTACK_UNLOCK_AMOUNT) {
+        console.error(
+          `verify: amount ${data.amount} below expected ${PAYSTACK_UNLOCK_AMOUNT} for ${reference}`
+        )
+        return new Response(
+          JSON.stringify({ status: "underpaid", unlocked: false }),
+          { status: 200, headers: jsonHeaders }
+        )
+      }
+
+      const { error: unlockError } = await supabase
+        .from("application_unlocks")
+        .upsert(
+          {
+            user_id: user.id,
+            application_id: meta.application_id,
+            paystack_reference: data.reference ?? reference,
+            amount: data.amount ?? null,
+            currency: data.currency ?? null,
+          },
+          { onConflict: "user_id,application_id", ignoreDuplicates: true }
+        )
+
+      if (unlockError) throw unlockError
+
+      return new Response(
+        JSON.stringify({
+          status: "success",
+          unlocked: true,
+          applicationId: meta.application_id,
+        }),
+        { headers: jsonHeaders }
+      )
+    }
+
     const callbackUrl = body?.callbackUrl
     const applicationId = body?.applicationId
 

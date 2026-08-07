@@ -11,6 +11,7 @@ import {
   getUnlockQuote,
   isApplicationUnlocked,
   startCheckout,
+  verifyPayment,
   UNLOCK_PRICE_GHS,
   type FreeUsage,
 } from "@/lib/billing"
@@ -68,6 +69,12 @@ function ApplicantDashboard() {
   const [unlockPrice, setUnlockPrice] = useState(UNLOCK_PRICE_GHS)
   // Defaults to "live" so a failed quote never disguises a real charge.
   const [payMode, setPayMode] = useState<"test" | "live">("live")
+
+  // Paystack appends the reference to the callback URL. Its presence means
+  // the user has just come back from checkout.
+  const paymentReference =
+    searchParams.get("reference") ?? searchParams.get("trxref")
+  const [confirming, setConfirming] = useState(!!paymentReference)
 
   useEffect(() => {
     if (location.state?.formData || !id) return
@@ -141,6 +148,64 @@ function ApplicantDashboard() {
     // justUnlocked re-runs this straight after the Paystack redirect, so the
     // banner and button settle once the webhook has landed.
   }, [id, justUnlocked])
+
+  // Confirm the payment ourselves rather than trusting the webhook alone.
+  // Mobile money settles after the payer approves on their phone, so a
+  // "pending" result on the first check is normal — we poll briefly rather
+  // than declaring failure.
+  useEffect(() => {
+    if (!paymentReference) return
+
+    let cancelled = false
+    let attempts = 0
+    const MAX_ATTEMPTS = 10
+
+    async function confirm() {
+      if (cancelled) return
+
+      try {
+        const result = await verifyPayment(paymentReference!)
+
+        if (cancelled) return
+
+        if (result.unlocked) {
+          setUnlocked(true)
+          setConfirming(false)
+          return
+        }
+
+        if (result.status === "pending" && attempts < MAX_ATTEMPTS) {
+          attempts += 1
+          window.setTimeout(confirm, 3000)
+          return
+        }
+
+        setConfirming(false)
+
+        if (result.status === "abandoned") {
+          setUnlockError("That payment wasn't completed. Nothing was charged.")
+        } else if (result.status === "underpaid") {
+          setUnlockError(
+            "The amount received didn't cover the unlock. Please contact support."
+          )
+        } else if (result.status === "pending") {
+          setUnlockError(
+            "Your payment is still being confirmed by Paystack. Refresh in a moment — if it doesn't clear, contact support and we'll sort it out."
+          )
+        }
+      } catch (error) {
+        if (cancelled) return
+        console.error("Payment verification failed:", error)
+        setConfirming(false)
+      }
+    }
+
+    confirm()
+
+    return () => {
+      cancelled = true
+    }
+  }, [paymentReference])
 
   async function handleUnlock() {
     if (!id) return
@@ -258,7 +323,15 @@ function ApplicantDashboard() {
           </div>
 
           {/* Unlock state for this application */}
-          {unlocked ? (
+          {confirming && !unlocked ? (
+            <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-secondary p-4 text-sm text-muted-foreground">
+              <span className="skeleton mt-0.5 size-4 shrink-0 rounded-full" aria-hidden />
+              <span>
+                Confirming your payment with Paystack. Mobile money can take a
+                few moments to settle — this page will update itself.
+              </span>
+            </p>
+          ) : unlocked ? (
             <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-accent p-4 text-sm text-accent-foreground">
               <LockOpen className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
