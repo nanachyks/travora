@@ -86,6 +86,30 @@ Travora keeps its existing Wise-derived palette. It already satisfies the skill'
 - **No filler chrome:** No "Scroll to explore", no bouncing chevrons, no scroll arrows
 - **No emoji:** The current `🌍 AI-powered visa intelligence` badge becomes a text eyebrow. Emoji in a hero badge is a top-tier AI tell
 
+## 5b. Surface Rhythm
+
+The home page alternates three surfaces so it reads as a sequence of moves rather than one long sheet. Section order is deliberate, not decorative:
+
+| Section | Surface | Why |
+|---|---|---|
+| Hero | Sage canvas | Calm open; the score card carries the colour |
+| How it works | **Ink** | Lime step numerals on ink make the sequence the focal point |
+| Destination explorer | Sage canvas | Data-dense — maximum legibility, no surface competing with it |
+| Features | Paper white | Quiet reading surface between two loud ones |
+| Trust | **Ink** | A security statement reads as more serious on a dark surface |
+| Pricing | Paper white | Comparison needs neutrality; the featured tier supplies the ink |
+| FAQ | Sage canvas | Long-form reading |
+| Closing CTA | **Lime** | The only full-bleed accent on the page |
+| Footer | Ink | Resolves against the lime band above it |
+
+**Rules for this rhythm:**
+
+- **Lime appears at full bleed exactly once.** The closing CTA is the only section that carries the accent as a background. Used twice, it stops meaning "act here" — which is the entire job of the accent.
+- **Never white text on lime.** Lime `#9FE870` is a light colour; white on it fails contrast badly. Text on lime is always Ink, and the button there uses the `inverse` variant, because a lime primary button on a lime band is invisible.
+- **Ink sections set inherited colour.** `.surface-ink` sets its children's base colour, with `.surface-muted`, `.surface-hairline` and `.surface-panel` for the secondary tiers. Don't hand-annotate every child with an override.
+- **Never two ink sections adjacent.** They merge into a single undifferentiated block and the rhythm collapses.
+- **Scores never render on ink or lime.** Tier colours (green/amber/red) are calibrated against light surfaces; on ink the amber and red tiers lose their distinction, which breaks the one thing the score must communicate.
+
 ## 6. Layout Principles
 
 - **Grid-first:** CSS Grid for structural layout. No flexbox percentage math, no `calc()` width hacks

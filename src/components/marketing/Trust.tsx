@@ -47,17 +47,17 @@ const guarantees: {
 
 function Trust() {
   return (
-    <section
-      id="privacy"
-      className="scroll-mt-24 border-t border-border bg-card px-6 py-16 text-foreground sm:py-24"
-    >
+    <section id="privacy" className="surface-ink scroll-mt-24 px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            You are uploading a passport. Here is what happens to it.
+            You are uploading a passport.
+            <span className="block text-primary">
+              Here is what happens to it.
+            </span>
           </h2>
 
-          <p className="mt-3 text-muted-foreground">
+          <p className="surface-muted mt-3">
             Travora asks for genuinely sensitive documents, so it should be
             plain about how they are handled.
           </p>
@@ -68,12 +68,15 @@ function Trust() {
             const Icon = item.icon
 
             return (
-              <div key={item.title} className="border-t border-border pt-6">
-                <Icon className="size-5 text-foreground" aria-hidden />
+              <div
+                key={item.title}
+                className="surface-hairline border-t pt-6"
+              >
+                <Icon className="size-5 text-primary" aria-hidden />
 
                 <h3 className="mt-4 font-semibold">{item.title}</h3>
 
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+                <p className="surface-muted mt-2 max-w-prose text-sm leading-relaxed">
                   {item.description}
                 </p>
               </div>

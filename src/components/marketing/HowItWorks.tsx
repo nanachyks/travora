@@ -29,7 +29,7 @@ function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-24 border-t border-border bg-background px-6 py-16 text-foreground sm:py-24"
+      className="surface-ink scroll-mt-24 px-6 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-5xl">
         <div className="max-w-2xl">
@@ -37,7 +37,7 @@ function HowItWorks() {
             How Travora works
           </h2>
 
-          <p className="mt-3 text-muted-foreground">
+          <p className="surface-muted mt-3">
             Three steps between you and knowing exactly where you stand.
           </p>
         </div>
@@ -52,13 +52,16 @@ function HowItWorks() {
                 </div>
 
                 {index < steps.length - 1 && (
-                  <div className="my-2 w-px flex-1 bg-border" aria-hidden />
+                  <div
+                    className="my-2 w-px flex-1 bg-background/15"
+                    aria-hidden
+                  />
                 )}
               </div>
 
               <div className={index < steps.length - 1 ? "pb-10" : ""}>
                 <h3 className="pt-3 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
+                <p className="surface-muted mt-2 max-w-prose text-sm leading-relaxed">
                   {step.description}
                 </p>
               </div>

@@ -18,6 +18,10 @@ const buttonVariants = cva(
           "border border-input bg-card shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        // For use on the lime band, where a lime primary button would
+        // disappear into its own background.
+        inverse:
+          "bg-foreground text-background hover:bg-foreground/90",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-score-strong underline-offset-4 hover:underline",

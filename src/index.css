@@ -166,6 +166,45 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------------------------------------------------------------------
+   Surface rhythm
+   ---------------------------------------------------------------------
+   The home page alternates three surfaces so it reads as a sequence
+   rather than one long sheet: light (sage/paper), ink, and a single lime
+   band reserved for the closing call to action.
+
+   `.surface-ink` sets the text colours its children inherit, so an ink
+   section doesn't need every child annotated with an override.
+--------------------------------------------------------------------- */
+.surface-ink {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.surface-ink .surface-muted {
+  color: color-mix(in srgb, var(--background) 68%, transparent);
+}
+
+.surface-ink .surface-hairline {
+  border-color: color-mix(in srgb, var(--background) 16%, transparent);
+}
+
+/* Panels sitting on an ink surface: lifted a touch, never pure white. */
+.surface-ink .surface-panel {
+  background: color-mix(in srgb, var(--background) 7%, transparent);
+  border-color: color-mix(in srgb, var(--background) 12%, transparent);
+}
+
+/* The lime band. Ink text only — white on lime fails contrast badly. */
+.surface-lime {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.surface-lime .surface-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 72%, transparent);
+}
+
 /* Section entrance — a 12px rise and fade, used on marketing surfaces.
    Transform/opacity only, so it stays on the compositor. DESIGN.md §8 */
 @keyframes travora-rise {
