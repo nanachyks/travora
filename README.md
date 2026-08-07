@@ -21,7 +21,13 @@ the embassy will say yes.
   single Tesseract worker is reused across files in a batch.
 - **PDF reports** — `jsPDF`, dynamically imported so it never bloats
   the initial bundle.
-- **Billing** — Paystack (Free / GH�130-month Pro). Stripe was retired.
+- **Billing** — Paystack, charged **per application** rather than monthly.
+  A visa application is a one-off event, so a subscription asked people to
+  pay for months they'd never use. Free accounts get 10 AI document
+  analyses for the lifetime of the account; unlocking a single application
+  costs GHS 45 and lifts the limit for that application only. The retired
+  GHS 130/month plan is still honoured for anyone already on it. Stripe
+  was retired earlier.
 - **Telemetry** — Sentry in both the SPA and each Edge Function; it
   no-ops entirely when `SENTRY_DSN`/`VITE_SENTRY_DSN` is unset.
 
@@ -56,8 +62,12 @@ Functions > Secrets) before deploying:
 
 - `OPENROUTER_API_KEY`
 - `PAYSTACK_SECRET_KEY`
-- `PAYSTACK_PLAN_CODE`
-- `PAYSTACK_PLAN_AMOUNT` (optional, defaults to 13000 pesewas)
+- `PAYSTACK_UNLOCK_AMOUNT` (optional, defaults to 4500 pesewas = GHS 45).
+  Keep `UNLOCK_PRICE_GHS` in `src/lib/billing.ts` in step with it — the
+  frontend can't read Edge Function secrets, so the displayed price is a
+  mirror, not a source of truth.
+- `PAYSTACK_PLAN_CODE` — no longer used for new checkouts; only needed if
+  you still manage legacy monthly subscribers.
 - `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` (auto-provided)
 - `SENTRY_DSN` (optional)
 

@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react"
-import { useLocation, useNavigate, useParams } from "react-router-dom"
-import { Check, TriangleAlert } from "lucide-react"
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { Check, LockOpen, TriangleAlert } from "lucide-react"
 import { getApplication } from "@/lib/applications"
 import { getLatestDocumentAnalysis, listDocuments, type StoredDocument } from "@/lib/documents"
 import { getDocumentSignedUrl } from "@/lib/storage"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
 import { scoreTier } from "@/lib/visaScore"
+import {
+  getFreeUsage,
+  isApplicationUnlocked,
+  startCheckout,
+  UNLOCK_PRICE_GHS,
+  type FreeUsage,
+} from "@/lib/billing"
+import { Button } from "@/components/ui/button"
 
 type DocumentsReviewedEntry = {
   fileName?: string
@@ -45,6 +53,15 @@ function ApplicantDashboard() {
   // otherwise the persisted one.
   const [savedAnalysis, setSavedAnalysis] = useState<AiAnalysis | null>(null)
   const [analysisLoading, setAnalysisLoading] = useState(true)
+
+  // Billing: unlocks are per application, so this page is where the state
+  // lives — Settings has no account-wide plan to show any more.
+  const [searchParams] = useSearchParams()
+  const justUnlocked = searchParams.get("unlocked") === "1"
+  const [unlocked, setUnlocked] = useState(false)
+  const [freeUsage, setFreeUsage] = useState<FreeUsage | null>(null)
+  const [unlockLoading, setUnlockLoading] = useState(false)
+  const [unlockError, setUnlockError] = useState<string | null>(null)
 
   useEffect(() => {
     if (location.state?.formData || !id) return
@@ -99,6 +116,36 @@ function ApplicantDashboard() {
       .catch((error) => console.error("Failed to load document analysis:", error))
       .finally(() => setAnalysisLoading(false))
   }, [id])
+
+  useEffect(() => {
+    if (!id) return
+
+    isApplicationUnlocked(id)
+      .then(setUnlocked)
+      .catch((error) => console.error("Failed to load unlock state:", error))
+
+    getFreeUsage()
+      .then(setFreeUsage)
+      .catch((error) => console.error("Failed to load usage:", error))
+    // justUnlocked re-runs this straight after the Paystack redirect, so the
+    // banner and button settle once the webhook has landed.
+  }, [id, justUnlocked])
+
+  async function handleUnlock() {
+    if (!id) return
+
+    setUnlockError(null)
+    setUnlockLoading(true)
+
+    try {
+      await startCheckout(id)
+    } catch (error) {
+      setUnlockLoading(false)
+      setUnlockError(
+        error instanceof Error ? error.message : "Couldn't start checkout."
+      )
+    }
+  }
 
   async function handleViewDocument(doc: StoredDocument) {
     if (!doc.storage_path) return
@@ -198,6 +245,60 @@ function ApplicantDashboard() {
               Track your visa readiness and improve your application strength.
             </p>
           </div>
+
+          {/* Unlock state for this application */}
+          {unlocked ? (
+            <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-accent p-4 text-sm text-accent-foreground">
+              <LockOpen className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                {justUnlocked
+                  ? "Payment received — this application is unlocked. Analyse it as many times as you need."
+                  : "This application is unlocked. Analyse it as many times as you need."}
+              </span>
+            </p>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-border bg-secondary p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-semibold">
+                    {freeUsage && freeUsage.remaining > 0
+                      ? `${freeUsage.remaining} free ${
+                          freeUsage.remaining === 1 ? "analysis" : "analyses"
+                        } left on your account`
+                      : "You've used your free analyses"}
+                  </p>
+
+                  <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                    Unlock this application for{" "}
+                    <span className="numeric font-medium text-foreground">
+                      GH₵{UNLOCK_PRICE_GHS}
+                    </span>{" "}
+                    to analyse it without limit. One payment for this
+                    application — no subscription.
+                  </p>
+                </div>
+
+                <Button onClick={handleUnlock} disabled={unlockLoading}>
+                  {unlockLoading
+                    ? "Redirecting..."
+                    : `Unlock — GH₵${UNLOCK_PRICE_GHS}`}
+                </Button>
+              </div>
+
+              {justUnlocked && (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Payment is still being confirmed. This usually takes a few
+                  seconds — refresh if it doesn't update shortly.
+                </p>
+              )}
+
+              {unlockError && (
+                <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+                  {unlockError}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Summary Cards */}
           <div className="mt-8 grid gap-6 sm:grid-cols-3">

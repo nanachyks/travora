@@ -71,7 +71,50 @@ Deno.serve(async (req: Request) => {
         const data = event.data
         const userId = data.metadata?.supabase_user_id as string | undefined
         const customerCode = data.customer?.customer_code as string | undefined
+        const purpose = data.metadata?.purpose as string | undefined
+        const applicationId = data.metadata?.application_id as string | undefined
 
+        // One-time application unlock — the current paid model.
+        if (purpose === "application_unlock") {
+          if (!userId || !applicationId) {
+            console.error(
+              "application_unlock charge missing user_id or application_id metadata; skipping"
+            )
+            break
+          }
+
+          // Paystack redelivers on any non-2xx response, so this has to be
+          // safe to run repeatedly. Both unique constraints on the table
+          // (paystack_reference, and user+application) make a redelivery a
+          // no-op rather than a duplicate unlock.
+          const { error: unlockError } = await supabase
+            .from("application_unlocks")
+            .upsert(
+              {
+                user_id: userId,
+                application_id: applicationId,
+                paystack_reference: data.reference ?? null,
+                amount: data.amount ?? null,
+                currency: data.currency ?? null,
+              },
+              { onConflict: "user_id,application_id", ignoreDuplicates: true }
+            )
+
+          if (unlockError) {
+            // Throwing here is deliberate: a 500 makes Paystack retry, which
+            // is what we want if the user has paid but the unlock didn't
+            // land. Silently swallowing it would take their money and give
+            // them nothing.
+            throw unlockError
+          }
+
+          break
+        }
+
+        // --- Legacy subscription handling below ---
+        // Kept so anyone who subscribed under the old GHS 130/month plan
+        // keeps working until their period lapses. New checkouts never
+        // reach this branch.
         if (userId) {
           // First payment from our own Checkout redirect — we know the user directly.
           await supabase.from("subscriptions").upsert(

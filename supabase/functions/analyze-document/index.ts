@@ -26,8 +26,13 @@ const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY")
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
 
-// Simple daily cap per user so one account can't run up unlimited AI spend.
-const RATE_LIMIT_PER_DAY = 30
+// Free allowance, counted over the account's lifetime rather than per day.
+//
+// This was 30 per day, which reset — so a patient user had unlimited access
+// forever and no reason to ever pay. 10 total is enough to work through the
+// longest checklist (8 documents) with room to retry a couple of files,
+// which is the point: see the product work once, then pay per application.
+const FREE_ANALYSIS_ALLOWANCE = 10
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -291,42 +296,76 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    // --- Rate limiting: cap AI analyses per user per rolling 24h window ---
-    // Pro subscribers skip this cap entirely. "non-renewing" still means the
-    // user paid for the current Paystack billing period, so it counts too.
-    const { data: subscription } = await supabase
-      .from("subscriptions")
-      .select("status")
-      .eq("user_id", user.id)
-      .maybeSingle()
+    const body = await req.json().catch(() => ({}))
+    const applicationId = body?.applicationId
 
+    // --- Access check ---
+    // Three ways to be allowed through, in order of precedence:
+    //   1. This application has been unlocked by a one-time payment.
+    //   2. A legacy monthly subscription is still active (grandfathered).
+    //   3. The account has free allowance left.
+    let isUnlocked = false
+
+    if (applicationId && typeof applicationId === "string") {
+      const { data: unlock, error: unlockError } = await supabase
+        .from("application_unlocks")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("application_id", applicationId)
+        .maybeSingle()
+
+      if (unlockError) throw unlockError
+
+      isUnlocked = !!unlock
+    }
+
+    // Legacy Pro subscribers from the old GHS 130/month plan. "non-renewing"
+    // still means the current period was paid for, so it counts.
     const PRO_STATUSES = ["active", "non-renewing", "trialing"]
-    const isPro = subscription?.status ? PRO_STATUSES.includes(subscription.status) : false
+    let isLegacyPro = false
 
-    let count = 0
+    if (!isUnlocked) {
+      const { data: subscription } = await supabase
+        .from("subscriptions")
+        .select("status")
+        .eq("user_id", user.id)
+        .maybeSingle()
 
-    if (!isPro) {
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+      isLegacyPro = subscription?.status
+        ? PRO_STATUSES.includes(subscription.status)
+        : false
+    }
+
+    const needsFreeAllowance = !isUnlocked && !isLegacyPro
+
+    if (needsFreeAllowance) {
+      // Counted over all time, not a rolling window — only analyses that
+      // actually consumed free allowance are logged under "ai_analysis"
+      // (paid ones use "ai_analysis_unlocked"), so unlocking one application
+      // never eats into the free allowance available for another.
       const { count: usageCount, error: countError } = await supabase
         .from("usage_logs")
         .select("*", { count: "exact", head: true })
         .eq("user_id", user.id)
         .eq("action", "ai_analysis")
-        .gte("created_at", since)
 
       if (countError) throw countError
 
-      count = usageCount ?? 0
+      const used = usageCount ?? 0
+
+      if (used >= FREE_ANALYSIS_ALLOWANCE) {
+        return new Response(
+          JSON.stringify({
+            error: `You've used all ${FREE_ANALYSIS_ALLOWANCE} free document analyses. Unlock this application to keep going.`,
+            code: "free_allowance_exhausted",
+            freeAllowance: FREE_ANALYSIS_ALLOWANCE,
+            freeUsed: used,
+          }),
+          { status: 402, headers: jsonHeaders }
+        )
+      }
     }
 
-    if (!isPro && count >= RATE_LIMIT_PER_DAY) {
-      return new Response(
-        JSON.stringify({ error: "Daily analysis limit reached. Please try again tomorrow." }),
-        { status: 429, headers: jsonHeaders }
-      )
-    }
-
-    const body = await req.json().catch(() => ({}))
     const documentInfo = body?.documentInfo
 
     if (!documentInfo || typeof documentInfo !== "string") {
@@ -371,8 +410,13 @@ Deno.serve(async (req: Request) => {
     const cleaned = content.replace(/```json/g, "").replace(/```/g, "").trim()
     const parsed = JSON.parse(cleaned)
 
-    // Log usage for rate limiting / metering. Awaited so the count above stays accurate.
-    await supabase.from("usage_logs").insert({ user_id: user.id, action: "ai_analysis" })
+    // Log usage for allowance counting / metering. Awaited so the count
+    // above stays accurate. Paid analyses are logged under a separate action
+    // so they are still metered but don't consume free allowance.
+    await supabase.from("usage_logs").insert({
+      user_id: user.id,
+      action: needsFreeAllowance ? "ai_analysis" : "ai_analysis_unlocked",
+    })
 
     return new Response(JSON.stringify(parsed), { headers: jsonHeaders })
   } catch (error) {

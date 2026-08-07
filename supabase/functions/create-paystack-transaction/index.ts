@@ -22,16 +22,17 @@ async function reportError(error: unknown, context?: Record<string, unknown>) {
 // --- end Sentry ---
 
 const PAYSTACK_SECRET_KEY = Deno.env.get("PAYSTACK_SECRET_KEY")
-const PAYSTACK_PLAN_CODE = Deno.env.get("PAYSTACK_PLAN_CODE")
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
 
-// Paystack's /transaction/initialize requires `amount` even when a `plan`
-// is supplied — the plan's own price silently overrides whatever is sent
-// here, but a missing/zero amount gets rejected with "Invalid Amount Sent".
-// In pesewas (smallest GHS unit): GHS 130.00 = 13000. Override via the
-// PAYSTACK_PLAN_AMOUNT secret if the plan price ever changes.
-const PAYSTACK_PLAN_AMOUNT = Number(Deno.env.get("PAYSTACK_PLAN_AMOUNT") ?? "13000")
+// One-time charge to unlock a single application, in pesewas (smallest GHS
+// unit): GHS 45.00 = 4500. No Paystack `plan` is sent — passing one is what
+// turned this into a recurring subscription.
+//
+// The old GHS 130/month plan asked people to pay every month for something
+// they need once. Priced against a UK visitor visa (~GHS 2,400 in
+// non-refundable fees), a single GHS 45 is a far easier decision.
+const PAYSTACK_UNLOCK_AMOUNT = Number(Deno.env.get("PAYSTACK_UNLOCK_AMOUNT") ?? "4500")
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,8 +47,8 @@ Deno.serve(async (req: Request) => {
   const jsonHeaders = { ...corsHeaders, "Content-Type": "application/json" }
 
   try {
-    if (!PAYSTACK_SECRET_KEY || !PAYSTACK_PLAN_CODE) {
-      throw new Error("PAYSTACK_SECRET_KEY or PAYSTACK_PLAN_CODE secret is not configured")
+    if (!PAYSTACK_SECRET_KEY) {
+      throw new Error("PAYSTACK_SECRET_KEY secret is not configured")
     }
 
     const authHeader = req.headers.get("Authorization")
@@ -74,12 +75,53 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}))
     const callbackUrl = body?.callbackUrl
+    const applicationId = body?.applicationId
 
     if (!callbackUrl) {
       return new Response(JSON.stringify({ error: "callbackUrl is required" }), {
         status: 400,
         headers: jsonHeaders,
       })
+    }
+
+    if (!applicationId || typeof applicationId !== "string") {
+      return new Response(JSON.stringify({ error: "applicationId is required" }), {
+        status: 400,
+        headers: jsonHeaders,
+      })
+    }
+
+    // Confirm the application exists and belongs to this user before taking
+    // any money — otherwise someone could pay to unlock a row that isn't
+    // theirs, or one that no longer exists.
+    const { data: application, error: applicationError } = await supabase
+      .from("applications")
+      .select("id, user_id, destination_country")
+      .eq("id", applicationId)
+      .maybeSingle()
+
+    if (applicationError) throw applicationError
+
+    if (!application || application.user_id !== user.id) {
+      return new Response(JSON.stringify({ error: "Application not found." }), {
+        status: 404,
+        headers: jsonHeaders,
+      })
+    }
+
+    // Don't charge twice for the same application.
+    const { data: existingUnlock } = await supabase
+      .from("application_unlocks")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("application_id", applicationId)
+      .maybeSingle()
+
+    if (existingUnlock) {
+      return new Response(
+        JSON.stringify({ error: "This application is already unlocked." }),
+        { status: 409, headers: jsonHeaders }
+      )
     }
 
     const paystackResponse = await fetch("https://api.paystack.co/transaction/initialize", {
@@ -90,10 +132,16 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         email: user.email,
-        amount: PAYSTACK_PLAN_AMOUNT,
-        plan: PAYSTACK_PLAN_CODE,
+        amount: PAYSTACK_UNLOCK_AMOUNT,
+        currency: "GHS",
         callback_url: callbackUrl,
-        metadata: { supabase_user_id: user.id },
+        // `purpose` is what the webhook switches on: a charge without it is
+        // a legacy subscription payment and is handled the old way.
+        metadata: {
+          supabase_user_id: user.id,
+          application_id: applicationId,
+          purpose: "application_unlock",
+        },
       }),
     })
 
@@ -102,17 +150,6 @@ Deno.serve(async (req: Request) => {
     if (!paystackResponse.ok || !paystackJson.status) {
       throw new Error(paystackJson.message || "Paystack failed to initialize the transaction")
     }
-
-    // Record a placeholder row now so the user shows up in our system even
-    // if they abandon checkout before the webhook fires.
-    await supabase.from("subscriptions").upsert(
-      {
-        user_id: user.id,
-        provider: "paystack",
-        status: "pending",
-      },
-      { onConflict: "user_id" }
-    )
 
     return new Response(
       JSON.stringify({ authorizationUrl: paystackJson.data.authorization_url }),

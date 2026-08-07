@@ -24,7 +24,11 @@ const FALLBACK_RESULT = {
  * Edge Function ("analyze-document") which holds the key server-side,
  * enforces a per-user daily rate limit, and returns the parsed result.
  */
-export async function analyzeWithAI(documentInfo: string, documentChecklist?: string[]) {
+export async function analyzeWithAI(
+  documentInfo: string,
+  documentChecklist?: string[],
+  applicationId?: string
+) {
   try {
     const {
       data: { session },
@@ -35,7 +39,9 @@ export async function analyzeWithAI(documentInfo: string, documentChecklist?: st
     }
 
     const { data, error } = await supabase.functions.invoke("analyze-document", {
-      body: { documentInfo, documentChecklist },
+      // applicationId lets the function check whether this application has
+      // been unlocked before spending any free allowance on it.
+      body: { documentInfo, documentChecklist, applicationId },
     })
 
     if (error) {

@@ -6,9 +6,11 @@ import { getProfile, updateProfile } from "@/lib/profile"
 import { supabase } from "@/lib/supabaseClient"
 import {
   cancelSubscription,
+  getFreeUsage,
   getSubscriptionStatus,
   openBillingPortal,
-  startCheckout,
+  UNLOCK_PRICE_GHS,
+  type FreeUsage,
 } from "@/lib/billing"
 
 function Settings() {
@@ -22,8 +24,13 @@ function Settings() {
   const [subStatus, setSubStatus] = useState("free")
   const [billingActionLoading, setBillingActionLoading] = useState(false)
   const [billingError, setBillingError] = useState<string | null>(null)
+  const [freeUsage, setFreeUsage] = useState<FreeUsage | null>(null)
   const checkoutResult = searchParams.get("checkout")
   const isPastDue = subStatus === "past_due"
+
+  // Anyone on the retired GHS 130/month plan keeps it until it lapses; the
+  // manage/cancel controls below only render for them.
+  const hasLegacySubscription = isPro || isPastDue
 
   // Profile
   const [fullName, setFullName] = useState("")
@@ -55,26 +62,18 @@ function Settings() {
   }, [])
 
   useEffect(() => {
-    getSubscriptionStatus()
-      .then((sub) => {
-        setIsPro(sub.isPro)
-        setSubStatus(sub.status)
-      })
-      .catch((err) => console.error("Failed to load subscription:", err))
-      .finally(() => setBillingLoading(false))
+    Promise.all([
+      getSubscriptionStatus()
+        .then((sub) => {
+          setIsPro(sub.isPro)
+          setSubStatus(sub.status)
+        })
+        .catch((err) => console.error("Failed to load subscription:", err)),
+      getFreeUsage()
+        .then(setFreeUsage)
+        .catch((err) => console.error("Failed to load usage:", err)),
+    ]).finally(() => setBillingLoading(false))
   }, [checkoutResult])
-
-  async function handleUpgrade() {
-    setBillingError(null)
-    setBillingActionLoading(true)
-
-    try {
-      await startCheckout()
-    } catch (err) {
-      setBillingActionLoading(false)
-      setBillingError(err instanceof Error ? err.message : "Couldn't start checkout.")
-    }
-  }
 
   async function handleManageBilling() {
     setBillingError(null)
@@ -173,41 +172,82 @@ function Settings() {
           <p className="mt-2 text-muted-foreground">Manage your Travora account.</p>
         </div>
 
-        {checkoutResult === "success" && (
-          <p className="rounded-2xl bg-accent p-4 text-sm text-score-strong-foreground">
-            Payment received — it may take a few seconds to activate your Pro plan below.
-          </p>
-        )}
-
         {checkoutResult === "cancelled" && (
           <p className="rounded-2xl bg-score-warning/20 p-4 text-sm text-score-warning-foreground">
-            Checkout was cancelled. You're still on the Free plan.
+            Checkout was cancelled. Nothing was charged.
           </p>
         )}
 
-        {/* Billing */}
+        {/* Usage & billing */}
         <div className="rounded-2xl border border-border bg-card p-6">
-          <h2 className="text-xl font-semibold">Billing</h2>
+          <h2 className="text-xl font-semibold">Usage</h2>
 
           {billingLoading ? (
-            <p className="mt-3 text-sm text-muted-foreground">Loading plan...</p>
+            <p className="mt-3 text-sm text-muted-foreground">Loading...</p>
           ) : (
             <>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Current plan:{" "}
-                <span
-                  className={`font-semibold ${
-                    isPro ? "text-score-strong" : isPastDue ? "text-score-medium" : "text-foreground"
-                  }`}
-                >
-                  {isPro ? "Pro" : isPastDue ? "Past Due" : "Free"}
-                </span>
-              </p>
+              {/* Unlocks are bought per application, so there is no account
+                  -wide plan to show — the meaningful number is how much free
+                  allowance is left. */}
+              {hasLegacySubscription ? (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  You are on the retired monthly plan, which still gives you
+                  unlimited analyses. It stays active until you cancel — new
+                  applications are unlocked individually instead.
+                </p>
+              ) : (
+                <>
+                  <div className="mt-4 flex items-baseline justify-between gap-4">
+                    <span className="text-sm text-muted-foreground">
+                      Free document analyses used
+                    </span>
+                    <span className="numeric text-sm font-semibold">
+                      {freeUsage?.used ?? 0}/{freeUsage?.allowance ?? 10}
+                    </span>
+                  </div>
+
+                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-border">
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-700 ease-out ${
+                        (freeUsage?.remaining ?? 0) === 0
+                          ? "bg-destructive"
+                          : (freeUsage?.remaining ?? 0) <= 3
+                            ? "bg-score-warning"
+                            : "bg-score-strong"
+                      }`}
+                      style={{
+                        width: `${
+                          freeUsage
+                            ? Math.min(100, (freeUsage.used / freeUsage.allowance) * 100)
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
+
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    {freeUsage && freeUsage.remaining > 0
+                      ? `${freeUsage.remaining} free ${
+                          freeUsage.remaining === 1 ? "analysis" : "analyses"
+                        } left. After that, unlock an application for GH₵${UNLOCK_PRICE_GHS} to keep analysing it — a single payment, not a subscription.`
+                      : `You've used your free analyses. Unlock an application for GH₵${UNLOCK_PRICE_GHS} to continue — a single payment, not a subscription.`}
+                  </p>
+
+                  <Button
+                    variant="outline"
+                    onClick={() => navigate("/dashboard")}
+                    className="mt-4"
+                  >
+                    Go to my applications
+                  </Button>
+                </>
+              )}
 
               {isPastDue && (
                 <p className="mt-4 rounded-2xl bg-score-warning/20 p-3 text-sm text-score-warning-foreground">
-                  Your last payment didn't go through, so Pro access is paused. Update your card
-                  to restore it — Paystack will automatically retry the charge too.
+                  Your last payment didn't go through, so your monthly plan is
+                  paused. Update your card to restore it — Paystack will retry
+                  the charge automatically too.
                 </p>
               )}
 
@@ -217,7 +257,7 @@ function Settings() {
                 </p>
               )}
 
-              {isPro || isPastDue ? (
+              {hasLegacySubscription && (
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Button
                     onClick={handleManageBilling}
@@ -238,14 +278,6 @@ function Settings() {
                     Cancel Subscription
                   </Button>
                 </div>
-              ) : (
-                <Button
-                  onClick={handleUpgrade}
-                  disabled={billingActionLoading}
-                  className="mt-4"
-                >
-                  {billingActionLoading ? "Redirecting..." : "Upgrade to Pro — GH₵130/mo"}
-                </Button>
               )}
             </>
           )}

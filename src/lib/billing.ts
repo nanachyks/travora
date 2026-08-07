@@ -60,11 +60,87 @@ export async function getSubscriptionStatus(): Promise<SubscriptionStatus> {
   }
 }
 
-/** Redirects the browser to Paystack Checkout to start a Pro subscription. */
-export async function startCheckout() {
+/** Price of a single application unlock, in cedis. Mirrors the
+ *  PAYSTACK_UNLOCK_AMOUNT edge-function secret (4500 pesewas). */
+export const UNLOCK_PRICE_GHS = 45
+
+/** Free AI document analyses included per account, over its lifetime.
+ *  Mirrors FREE_ANALYSIS_ALLOWANCE in the analyze-document function. */
+export const FREE_ANALYSIS_ALLOWANCE = 10
+
+export type FreeUsage = {
+  used: number
+  allowance: number
+  remaining: number
+}
+
+/**
+ * How much of the free analysis allowance is left.
+ *
+ * Only analyses that actually consumed allowance are logged as
+ * "ai_analysis" — ones covered by an unlock use "ai_analysis_unlocked" — so
+ * this counts the right rows without needing a date window.
+ */
+export async function getFreeUsage(): Promise<FreeUsage> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { used: 0, allowance: FREE_ANALYSIS_ALLOWANCE, remaining: FREE_ANALYSIS_ALLOWANCE }
+  }
+
+  const { count, error } = await supabase
+    .from("usage_logs")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("action", "ai_analysis")
+
+  if (error) throw error
+
+  const used = count ?? 0
+
+  return {
+    used,
+    allowance: FREE_ANALYSIS_ALLOWANCE,
+    remaining: Math.max(0, FREE_ANALYSIS_ALLOWANCE - used),
+  }
+}
+
+/** True when this specific application has been unlocked by a payment. */
+export async function isApplicationUnlocked(applicationId: string): Promise<boolean> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return false
+
+  const { data, error } = await supabase
+    .from("application_unlocks")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("application_id", applicationId)
+    .maybeSingle()
+
+  if (error) throw error
+
+  return !!data
+}
+
+/**
+ * Redirects to Paystack Checkout to unlock one application with a single
+ * payment. Not a subscription — a visa application is a one-off event, so
+ * charging monthly for it never made sense.
+ */
+export async function startCheckout(applicationId: string) {
+  if (!applicationId) {
+    throw new Error("An application is required before unlocking.")
+  }
+
   const { data, error } = await supabase.functions.invoke("create-paystack-transaction", {
     body: {
-      callbackUrl: `${window.location.origin}/settings?checkout=success`,
+      applicationId,
+      callbackUrl: `${window.location.origin}/application/${applicationId}?unlocked=1`,
     },
   })
 

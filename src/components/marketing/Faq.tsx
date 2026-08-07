@@ -34,7 +34,12 @@ const faqs: { question: string; answer: string }[] = [
   {
     question: "Do I need to pay to use it?",
     answer:
-      "No. The free plan covers unlimited readiness checks, up to 30 AI document analyses a day, and full application history. Pro removes the daily analysis cap and adds priority processing.",
+      "Not to start. Readiness scores and requirement checklists are free and unlimited, and you get 10 AI document analyses free — enough to work through a full checklist once. After that you can unlock a single application for GH₵45, which covers unlimited analyses for that application. There is no subscription: you are applying for a visa, not signing up for a monthly service.",
+  },
+  {
+    question: "Why pay per application instead of monthly?",
+    answer:
+      "Because that is how the product is actually used. You apply, you wait a few weeks, you get a decision — and then you do not need Travora again for a long time. Charging monthly would mean paying for months you never use. One payment per application is honest about that, and it costs a fraction of the visa fee it is protecting.",
   },
 ]
 

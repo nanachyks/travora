@@ -438,7 +438,8 @@ ${extractedDocuments.join("\n\n")}
       const aiResult =
         await analyzeWithAI(
           fullAnalysis,
-          requiredDocuments
+          requiredDocuments,
+          applicationId
         )
 
 
