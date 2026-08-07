@@ -1,8 +1,9 @@
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/AuthContext"
-import { UNLOCK_PRICE_GHS } from "@/lib/billing"
+import { getUnlockPrice, UNLOCK_PRICE_GHS } from "@/lib/billing"
 
 /** Tick rows use a lucide glyph rather than a bare "✓" character. */
 function Perk({ children, muted }: { children: React.ReactNode; muted?: boolean }) {
@@ -31,6 +32,14 @@ function Perk({ children, muted }: { children: React.ReactNode; muted?: boolean 
 function Pricing() {
   const navigate = useNavigate()
   const { user } = useAuth()
+
+  // The quote endpoint is public, so signed-out visitors see the real price
+  // too. Falls back to the constant if the call fails.
+  const [price, setPrice] = useState(UNLOCK_PRICE_GHS)
+
+  useEffect(() => {
+    getUnlockPrice().then(setPrice)
+  }, [])
 
   return (
     <section
@@ -86,7 +95,7 @@ function Pricing() {
                 Application unlock
               </h3>
               <span className="numeric shrink-0 text-2xl font-bold text-primary">
-                GH₵{UNLOCK_PRICE_GHS}
+                GH₵{price}
               </span>
             </div>
 

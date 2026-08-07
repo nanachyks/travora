@@ -60,9 +60,33 @@ export async function getSubscriptionStatus(): Promise<SubscriptionStatus> {
   }
 }
 
-/** Price of a single application unlock, in cedis. Mirrors the
- *  PAYSTACK_UNLOCK_AMOUNT edge-function secret (4500 pesewas). */
+/**
+ * Fallback price of a single application unlock, in cedis.
+ *
+ * The authoritative value is the PAYSTACK_UNLOCK_AMOUNT edge-function
+ * secret — the browser can't read secrets, so this is only used for the
+ * first paint and if the quote call fails. Use `getUnlockPrice()` wherever
+ * the number is shown next to a pay button, so nobody is ever quoted a
+ * price different from what Paystack actually charges.
+ */
 export const UNLOCK_PRICE_GHS = 45
+
+/** Asks the edge function what an unlock actually costs right now. */
+export async function getUnlockPrice(): Promise<number> {
+  try {
+    const { data, error } = await supabase.functions.invoke("create-paystack-transaction", {
+      body: { action: "quote" },
+    })
+
+    if (error) throw error
+
+    const major = Number(data?.amountMajor)
+    return Number.isFinite(major) && major > 0 ? major : UNLOCK_PRICE_GHS
+  } catch (err) {
+    console.error("Failed to fetch unlock price, using fallback:", err)
+    return UNLOCK_PRICE_GHS
+  }
+}
 
 /** Free AI document analyses included per account, over its lifetime.
  *  Mirrors FREE_ANALYSIS_ALLOWANCE in the analyze-document function. */

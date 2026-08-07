@@ -8,6 +8,7 @@ import { getVisaRequirementProfile } from "@/lib/visaRequirements"
 import { scoreTier } from "@/lib/visaScore"
 import {
   getFreeUsage,
+  getUnlockPrice,
   isApplicationUnlocked,
   startCheckout,
   UNLOCK_PRICE_GHS,
@@ -62,6 +63,9 @@ function ApplicantDashboard() {
   const [freeUsage, setFreeUsage] = useState<FreeUsage | null>(null)
   const [unlockLoading, setUnlockLoading] = useState(false)
   const [unlockError, setUnlockError] = useState<string | null>(null)
+  // Starts at the fallback and is replaced by the real configured amount,
+  // so the button never quotes a price Paystack won't charge.
+  const [unlockPrice, setUnlockPrice] = useState(UNLOCK_PRICE_GHS)
 
   useEffect(() => {
     if (location.state?.formData || !id) return
@@ -127,6 +131,8 @@ function ApplicantDashboard() {
     getFreeUsage()
       .then(setFreeUsage)
       .catch((error) => console.error("Failed to load usage:", error))
+
+    getUnlockPrice().then(setUnlockPrice)
     // justUnlocked re-runs this straight after the Paystack redirect, so the
     // banner and button settle once the webhook has landed.
   }, [id, justUnlocked])
@@ -271,7 +277,7 @@ function ApplicantDashboard() {
                   <p className="mt-1 max-w-md text-sm text-muted-foreground">
                     Unlock this application for{" "}
                     <span className="numeric font-medium text-foreground">
-                      GH₵{UNLOCK_PRICE_GHS}
+                      GH₵{unlockPrice}
                     </span>{" "}
                     to analyse it without limit. One payment for this
                     application — no subscription.
@@ -281,7 +287,7 @@ function ApplicantDashboard() {
                 <Button onClick={handleUnlock} disabled={unlockLoading}>
                   {unlockLoading
                     ? "Redirecting..."
-                    : `Unlock — GH₵${UNLOCK_PRICE_GHS}`}
+                    : `Unlock — GH₵${unlockPrice}`}
                 </Button>
               </div>
 

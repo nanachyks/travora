@@ -8,6 +8,7 @@ import {
   cancelSubscription,
   getFreeUsage,
   getSubscriptionStatus,
+  getUnlockPrice,
   openBillingPortal,
   UNLOCK_PRICE_GHS,
   type FreeUsage,
@@ -25,6 +26,7 @@ function Settings() {
   const [billingActionLoading, setBillingActionLoading] = useState(false)
   const [billingError, setBillingError] = useState<string | null>(null)
   const [freeUsage, setFreeUsage] = useState<FreeUsage | null>(null)
+  const [unlockPrice, setUnlockPrice] = useState(UNLOCK_PRICE_GHS)
   const checkoutResult = searchParams.get("checkout")
   const isPastDue = subStatus === "past_due"
 
@@ -72,6 +74,7 @@ function Settings() {
       getFreeUsage()
         .then(setFreeUsage)
         .catch((err) => console.error("Failed to load usage:", err)),
+      getUnlockPrice().then(setUnlockPrice),
     ]).finally(() => setBillingLoading(false))
   }, [checkoutResult])
 
@@ -229,8 +232,8 @@ function Settings() {
                     {freeUsage && freeUsage.remaining > 0
                       ? `${freeUsage.remaining} free ${
                           freeUsage.remaining === 1 ? "analysis" : "analyses"
-                        } left. After that, unlock an application for GH₵${UNLOCK_PRICE_GHS} to keep analysing it — a single payment, not a subscription.`
-                      : `You've used your free analyses. Unlock an application for GH₵${UNLOCK_PRICE_GHS} to continue — a single payment, not a subscription.`}
+                        } left. After that, unlock an application for GH₵${unlockPrice} to keep analysing it — a single payment, not a subscription.`
+                      : `You've used your free analyses. Unlock an application for GH₵${unlockPrice} to continue — a single payment, not a subscription.`}
                   </p>
 
                   <Button

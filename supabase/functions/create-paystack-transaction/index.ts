@@ -51,6 +51,23 @@ Deno.serve(async (req: Request) => {
       throw new Error("PAYSTACK_SECRET_KEY secret is not configured")
     }
 
+    const body = await req.json().catch(() => ({}))
+
+    // Price quote. Deliberately answered before the auth check: the price is
+    // public information shown on the marketing page to signed-out visitors,
+    // and it lets the UI display exactly what will be charged instead of a
+    // hardcoded number that can silently drift from the secret.
+    if (body?.action === "quote") {
+      return new Response(
+        JSON.stringify({
+          amount: PAYSTACK_UNLOCK_AMOUNT,
+          amountMajor: PAYSTACK_UNLOCK_AMOUNT / 100,
+          currency: "GHS",
+        }),
+        { headers: jsonHeaders }
+      )
+    }
+
     const authHeader = req.headers.get("Authorization")
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Missing Authorization header" }), {
@@ -73,7 +90,6 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    const body = await req.json().catch(() => ({}))
     const callbackUrl = body?.callbackUrl
     const applicationId = body?.applicationId
 

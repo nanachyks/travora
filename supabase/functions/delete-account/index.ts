@@ -67,17 +67,34 @@ Deno.serve(async (req: Request) => {
     // bank statement after the account was gone. Files live under a
     // "<user id>/" prefix (see src/lib/storage.ts), so we clear that
     // prefix first, while we still have the id.
-    const { data: userFiles, error: listError } = await supabase.storage
-      .from("documents")
-      .list(user.id, { limit: 1000 })
+    //
+    // Listing is paginated: Supabase Storage caps `list` at 1000 entries per
+    // call, and silently returning only the first page would leave a heavy
+    // user's documents behind — exactly the case where it matters most.
+    // Each pass deletes what it just listed, so the next pass starts from a
+    // shrunken bucket — we drain the first page repeatedly rather than
+    // advancing an offset. MAX_PASSES bounds it at 100k files so a storage
+    // bug can never spin this function until it times out.
+    const PAGE_SIZE = 1000
+    const MAX_PASSES = 100
+    let removedCount = 0
 
-    if (listError) {
-      // Don't block account deletion on a storage listing failure, but do
-      // surface it — orphaned documents are a privacy issue worth seeing.
-      console.error("delete-account: failed to list storage objects:", listError)
-      await reportError(listError, { function: "delete-account", stage: "list" })
-    } else if (userFiles && userFiles.length > 0) {
-      const paths = userFiles.map((file) => `${user.id}/${file.name}`)
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      const { data: page, error: listError } = await supabase.storage
+        .from("documents")
+        .list(user.id, { limit: PAGE_SIZE })
+
+      if (listError) {
+        // Don't block account deletion on a storage failure, but do surface
+        // it — orphaned documents are a privacy issue worth seeing.
+        console.error("delete-account: failed to list storage objects:", listError)
+        await reportError(listError, { function: "delete-account", stage: "list", pass })
+        break
+      }
+
+      if (!page || page.length === 0) break
+
+      const paths = page.map((file) => `${user.id}/${file.name}`)
 
       const { error: removeError } = await supabase.storage
         .from("documents")
@@ -85,8 +102,17 @@ Deno.serve(async (req: Request) => {
 
       if (removeError) {
         console.error("delete-account: failed to remove storage objects:", removeError)
-        await reportError(removeError, { function: "delete-account", stage: "remove" })
+        await reportError(removeError, { function: "delete-account", stage: "remove", pass })
+        break
       }
+
+      removedCount += paths.length
+
+      if (page.length < PAGE_SIZE) break
+    }
+
+    if (removedCount > 0) {
+      console.log(`delete-account: removed ${removedCount} stored document(s)`)
     }
 
     // Deleting the auth.users row cascades to profiles, applications,
