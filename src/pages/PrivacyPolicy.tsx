@@ -7,12 +7,6 @@ function PrivacyPolicy() {
         <h1 className="text-4xl font-bold">Privacy Policy</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
 
-        <p className="mt-6 rounded-2xl bg-score-warning/20 p-4 text-sm text-score-warning-foreground">
-          This policy is a starting point describing what Travora actually collects and does
-          today. It is not legal advice — have it reviewed by a lawyer before relying on it for
-          a live product handling passports and financial documents.
-        </p>
-
         <Section title="What we collect">
           <p>Travora collects the following categories of information:</p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-muted-foreground">
@@ -55,6 +49,12 @@ function PrivacyPolicy() {
             underlying AI model provider it routes to) solely to generate your readiness
             analysis. Account data and application records are stored with Supabase, our
             database and authentication provider.
+          </p>
+
+          <p className="mt-3 text-muted-foreground">
+            If you unlock an application, your email address is shared with Paystack to process
+            the payment. Card details are entered on Paystack's own checkout and never reach
+            Travora — we store only a payment reference and the amount.
           </p>
         </Section>
 

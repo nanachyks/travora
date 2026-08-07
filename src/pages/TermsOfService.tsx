@@ -5,11 +5,6 @@ function TermsOfService() {
         <h1 className="text-4xl font-bold">Terms of Service</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
 
-        <p className="mt-6 rounded-2xl bg-score-warning/20 p-4 text-sm text-score-warning-foreground">
-          This is a starting-point terms document, not legal advice. Have it reviewed by a
-          lawyer before relying on it in production.
-        </p>
-
         <Section title="1. What Travora is">
           <p className="text-muted-foreground">
             Travora is an AI-assisted visa readiness tool. It analyzes the information and
@@ -53,7 +48,28 @@ function TermsOfService() {
           </p>
         </Section>
 
-        <Section title="6. Changes">
+        <Section title="6. Payments">
+          <p className="text-muted-foreground">
+            Travora is free to start. Every account includes ten AI document analyses at no
+            cost, along with unlimited readiness scores and requirement checklists, so you can
+            judge whether the service is useful before paying anything.
+          </p>
+
+          <p className="mt-3 text-muted-foreground">
+            Beyond that allowance, you can unlock a single application for a one-time payment
+            of GH₵45. An unlock covers unlimited AI document analyses for that one application.
+            It is not a subscription: there are no recurring charges, nothing renews, and there
+            is nothing to cancel. Unlocking one application does not unlock any other.
+          </p>
+
+          <p className="mt-3 text-muted-foreground">
+            Payments are processed by Paystack. Travora never receives or stores your card
+            details. If a payment is taken and the corresponding application is not unlocked,
+            contact us and we will either restore access or refund the payment.
+          </p>
+        </Section>
+
+        <Section title="7. Changes">
           <p className="text-muted-foreground">
             These terms may be updated as Travora evolves. Continued use after a change means
             you accept the updated terms.
