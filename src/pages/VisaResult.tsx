@@ -26,7 +26,7 @@ function VisaResult() {
   const analysis = generateVisaAnalysis(formData)
 
   const tierTextColor =
-    score >= 80 ? "text-[#2ead4b]" : score >= 50 ? "text-[#b86700]" : "text-destructive"
+    score >= 80 ? "text-score-strong" : score >= 50 ? "text-score-medium" : "text-destructive"
 
 
 

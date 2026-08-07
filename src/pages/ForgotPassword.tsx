@@ -84,7 +84,7 @@ function ForgotPassword() {
         </Button>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          <Link to="/login" className="text-[#163300] hover:underline">
+          <Link to="/login" className="text-score-strong hover:underline">
             Back to Login
           </Link>
         </p>

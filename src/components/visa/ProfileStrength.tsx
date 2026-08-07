@@ -1,16 +1,27 @@
 import { useMemo } from "react"
-import { calculateVisaScore } from "@/lib/visaScore"
+import { calculateVisaScore, scoreTier } from "@/lib/visaScore"
 import type { VisaFormData } from "@/lib/types"
 
 type Props = {
   formData: VisaFormData
 }
 
+const TIER_BAR: Record<ReturnType<typeof scoreTier>, string> = {
+  strong: "bg-score-strong",
+  medium: "bg-score-warning",
+  weak: "bg-destructive",
+}
+
 function ProfileStrength({ formData }: Props) {
   const score = useMemo(() => calculateVisaScore(formData), [formData])
+  const tier = scoreTier(score)
 
-  const tierColor =
-    score >= 80 ? "bg-[#2ead4b]" : score >= 50 ? "bg-[#ffd11a]" : "bg-destructive"
+  const message =
+    tier === "strong"
+      ? "Strong profile. Your application appears well prepared."
+      : tier === "medium"
+        ? "Good foundation. Some areas can be improved."
+        : "Your profile needs strengthening before applying."
 
   return (
     <div className="rounded-3xl bg-secondary p-5">
@@ -24,20 +35,14 @@ function ProfileStrength({ formData }: Props) {
 
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-border">
           <div
-            className={`h-full rounded-full transition-all ${tierColor}`}
+            className={`h-full rounded-full transition-all ${TIER_BAR[tier]}`}
             style={{
               width: `${score}%`,
             }}
           />
         </div>
 
-        <p className="mt-4 text-sm text-muted-foreground">
-          {score >= 80 && "Strong profile. Your application appears well prepared."}
-
-          {score >= 50 && score < 80 && "Good foundation. Some areas can be improved."}
-
-          {score < 50 && "Your profile needs strengthening before applying."}
-        </p>
+        <p className="mt-4 text-sm text-muted-foreground">{message}</p>
       </div>
     </div>
   )

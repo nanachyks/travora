@@ -143,7 +143,7 @@ function Register() {
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Already have an account?{" "}
-          <Link to="/login" className="text-[#163300] hover:underline">
+          <Link to="/login" className="text-score-strong hover:underline">
             Log in
           </Link>
         </p>

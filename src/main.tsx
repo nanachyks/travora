@@ -19,7 +19,7 @@ createRoot(document.getElementById('root')!).render(
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-6 cursor-pointer rounded-lg bg-blue-500 px-6 py-3 font-semibold hover:bg-blue-400"
+              className="mt-6 cursor-pointer rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90"
             >
               Reload
             </button>

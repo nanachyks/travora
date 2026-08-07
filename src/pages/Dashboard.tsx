@@ -122,7 +122,7 @@ function Dashboard() {
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <div className="text-2xl font-black text-blue-600">
+                      <div className="text-2xl font-black text-score-strong">
                         {latestScore}%
                       </div>
 

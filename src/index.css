@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
-/* Travora has no dark-mode toggle — it's a single fixed light theme. Without
-   this, shadcn's leftover `dark:` utility classes would follow the viewer's
-   OS-level prefers-color-scheme instead of staying inert. */
+/* Travora has no dark-mode toggle — it'"'"'s a single fixed light theme.
+   Without this, shadcn'"'"'s leftover `dark:` utility classes would follow the
+   viewer'"'"'s OS-level prefers-color-scheme instead of staying inert. */
 @custom-variant dark (&:is(.dark *));
 
-/* Bridges the semantic tokens below into Tailwind v4's utility-generating
+/* Bridges the semantic tokens below into Tailwind v4'"'"'s utility-generating
    namespace, so bg-primary / text-foreground / border-input etc. resolve. */
 @theme inline {
   --color-background: var(--background);
@@ -26,6 +26,18 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Score-tier tokens — used by readiness badges and progress bars.
+     Hex matches the original hardcoded values across pages/components,
+     but lives in one place so re-themes are trivial. */
+  --color-score-strong: var(--score-strong);
+  --color-score-strong-foreground: var(--score-strong-foreground);
+  --color-score-medium: var(--score-medium);
+  --color-score-medium-foreground: var(--score-medium-foreground);
+  --color-score-weak: var(--score-weak);
+  --color-score-weak-foreground: var(--score-weak-foreground);
+  --color-score-warning: var(--score-warning);
+  --color-score-warning-foreground: var(--score-warning-foreground);
 }
 
 html {
@@ -53,10 +65,21 @@ html {
   --accent-foreground: #0e0f0c;
   --destructive: #d03238;
   --border: #d8ddd4;
-  /* Inputs/outline buttons use a full ink border per the brand spec's
+  /* Inputs/outline buttons use a full ink border per the brand spec'"'"'s
      "Level 1 — Hairline on Dark" elevation rule, not a soft neutral. */
   --input: #0e0f0c;
   --ring: #9fe870;
+
+  /* Score-tier palette: same values pages previously hardcoded, but
+     tokenized so we don'"'"'t have to chase them across files. */
+  --score-strong: #2ead4b;
+  --score-strong-foreground: #054d28;
+  --score-medium: #b86700;
+  --score-medium-foreground: #4a3b1c;
+  --score-weak: #d03238; /* same as destructive */
+  --score-weak-foreground: #ffffff;
+  --score-warning: #ffd11a;
+  --score-warning-foreground: #4a3b1c;
 }
 
 body {

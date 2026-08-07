@@ -126,16 +126,16 @@ function ApplicantDashboard() {
 
   const scoreColor =
     displayScore >= 80
-      ? "text-[#2ead4b]"
+      ? "text-score-strong"
       : displayScore >= 50
-      ? "text-[#b86700]"
+      ? "text-score-medium"
       : "text-destructive"
 
   const scoreBarColor =
     displayScore >= 80
-      ? "bg-[#2ead4b]"
+      ? "bg-score-strong"
       : displayScore >= 50
-      ? "bg-[#ffd11a]"
+      ? "bg-score-warning"
       : "bg-destructive"
 
   // Recompute document completion from whichever analysis we have, so it
@@ -290,7 +290,7 @@ function ApplicantDashboard() {
                       <button
                         onClick={() => handleViewDocument(doc)}
                         disabled={openingDocId === doc.id}
-                        className="text-sm text-[#163300] hover:underline disabled:opacity-50"
+                        className="text-sm text-score-strong hover:underline disabled:opacity-50"
                       >
                         {openingDocId === doc.id ? "Opening..." : "View"}
                       </button>

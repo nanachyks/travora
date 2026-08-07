@@ -136,10 +136,10 @@ function checkDocument(
 
   const riskColor =
     riskLevel.toLowerCase() === "low"
-      ? "bg-[#e2f6d5] text-[#054d28]"
+      ? "bg-accent text-score-strong-foreground"
       : riskLevel.toLowerCase() === "high"
         ? "bg-destructive text-white"
-        : "bg-[#ffd11a] text-[#4a3b1c]"
+        : "bg-score-warning text-score-warning-foreground"
 
   const incomeLabel =
     formData.monthlyIncome && formData.currency
@@ -280,7 +280,7 @@ className="
 mt-3
 text-5xl
 font-black
-text-[#163300]
+text-score-strong
 "
 >
 
@@ -330,7 +330,7 @@ className="
 mt-3
 text-5xl
 font-black
-text-[#2ead4b]
+text-score-strong
 "
 >
 
@@ -382,7 +382,7 @@ className="
 mt-3
 text-5xl
 font-black
-text-[#9333ea]
+text-accent-foreground
 "
 >
 
@@ -435,7 +435,7 @@ className="
 mt-3
 text-5xl
 font-black
-text-[#b86700]
+text-score-medium
 "
 >
 
@@ -729,7 +729,7 @@ consistencyChecks.length > 0
 
 :
 
-<p className="text-[#2ead4b]">
+<p className="text-score-strong">
 No inconsistencies detected.
 </p>
 
@@ -786,7 +786,7 @@ checkDocument(document)
 
 ?
 
-"text-[#2ead4b] font-semibold"
+"text-score-strong font-semibold"
 
 :
 

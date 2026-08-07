@@ -5,7 +5,7 @@ function TermsOfService() {
         <h1 className="text-4xl font-black">Terms of Service</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
 
-        <p className="mt-6 rounded-2xl bg-[#ffd11a]/20 p-4 text-sm text-[#4a3b1c]">
+        <p className="mt-6 rounded-2xl bg-score-warning/20 p-4 text-sm text-score-warning-foreground">
           This is a starting-point terms document, not legal advice. Have it reviewed by a
           lawyer before relying on it in production.
         </p>

@@ -100,14 +100,14 @@ function Login() {
         </Button>
 
         <p className="mt-4 text-center text-sm">
-          <Link to="/forgot-password" className="text-[#163300] hover:underline">
+          <Link to="/forgot-password" className="text-score-strong hover:underline">
             Forgot password?
           </Link>
         </p>
 
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Don't have an account?{" "}
-          <Link to="/register" className="text-[#163300] hover:underline">
+          <Link to="/register" className="text-score-strong hover:underline">
             Register
           </Link>
         </p>

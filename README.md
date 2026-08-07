@@ -1,75 +1,89 @@
-# React + TypeScript + Vite
+# Travora
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AI-assisted visa readiness for travellers — fill out a profile, get a
+currency-aware score, upload your documents, and receive an AI-powered
+breakdown of how complete and well-supported your application looks.
 
-Currently, two official plugins are available:
+Travora is a **readiness** tool, not an approval predictor. The score
+measures how complete and well-supported an application is, not whether
+the embassy will say yes.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **Frontend** — React 19 + TypeScript + Vite 8, Tailwind v4 with
+  shadcn-style primitives in `src/components/ui`.
+- **Backend** — Supabase (Auth, Postgres with RLS, Storage, Deno Edge
+  Functions).
+- **AI** — OpenRouter (`openai/gpt-4o-mini`) called from the
+  `analyze-document` Edge Function. The API key lives only as a
+  server-side secret; the browser never sees it.
+- **OCR** — `pdfjs-dist` + `tesseract.js`, all running in the browser. A
+  single Tesseract worker is reused across files in a batch.
+- **PDF reports** — `jsPDF`, dynamically imported so it never bloats
+  the initial bundle.
+- **Billing** — Paystack (Free / GH�130-month Pro). Stripe was retired.
+- **Telemetry** — Sentry in both the SPA and each Edge Function; it
+  no-ops entirely when `SENTRY_DSN`/`VITE_SENTRY_DSN` is unset.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project layout
 
 ```
+src/
+  components/    UI: marketing, ui primitives, layout, visa-specific
+  context/       AuthContext (Supabase session + helpers)
+  lib/           Pure logic + Supabase data layer (currency, scoring,
+                 requirements, OCR, storage, billing, report PDF, sentry)
+    __tests__/   Vitest specs (currency, scoring, analysis, requirements)
+  pages/         Route components
+  routes/        AppRoutes (BrowserRouter + ProtectedRoute)
+supabase/
+  functions/     Edge Functions: analyze-document, paystack-*,
+                 delete-account
+  email-templates/  Supabase Auth HTML templates
+design-reference/   Stripe + Wise design language references
+```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Local development
 
 ```
+npm install
+cp .env.example .env   # fill in VITE_SUPABASE_* + VITE_SENTRY_DSN (optional)
+npm run dev
+```
+
+Set these Supabase Edge Function secrets (Project Settings > Edge
+Functions > Secrets) before deploying:
+
+- `OPENROUTER_API_KEY`
+- `PAYSTACK_SECRET_KEY`
+- `PAYSTACK_PLAN_CODE`
+- `PAYSTACK_PLAN_AMOUNT` (optional, defaults to 13000 pesewas)
+- `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` (auto-provided)
+- `SENTRY_DSN` (optional)
+
+## Tests
+
+```
+npm run test
+```
+
+The Vitest suite covers currency conversion, the rule-based scorer, the
+profile analyzer, and the destination-aware requirements lookup.
+
+## Scripts
+
+- `npm run dev` — Vite dev server with HMR.
+- `npm run build` — `tsc -b && vite build` (type-checks the app and
+  the Vite config).
+- `npm run lint` — ESLint over `*.ts`/`*.tsx`.
+- `npm run test` — runs Vitest once.
+- `npm run test:watch` — Vitest in watch mode.
+
+## Disclaimer
+
+The requirements table (`src/lib/visaRequirements.ts`) is illustrative
+and **not legal advice**. Figures are anchored to published rules where
+they exist (UK student maintenance, Canada's IRCC funds requirement,
+the Schengen-wide insurance minimum) and use a reasonable planning
+cushion elsewhere. Always confirm with the relevant embassy or
+consulate before applying.

@@ -1,4 +1,11 @@
-import { isFundsStrong, isIncomeStrong } from "@/lib/visaScore"
+import {
+  hasTripSavings,
+  isFundsStrong,
+  isIncomeStrong,
+  isWeakTravelProfile,
+  occupationMatchesEmployment,
+  requiresMedicalInsurance,
+} from "@/lib/visaScore"
 import { getVisaRequirementProfile, isKnownDestination } from "@/lib/visaRequirements"
 import type { VisaFormData } from "@/lib/types"
 
@@ -19,6 +26,17 @@ export function generateVisaAnalysis(formData: VisaFormData) {
     )
   }
 
+  // Employment/occupation consistency — catches forms filled in carelessly.
+  if (
+    (formData.employment === "Employed" || formData.employment === "Self-employed") &&
+    !occupationMatchesEmployment(formData)
+  ) {
+    risks.push("Your employment status and occupation field don't agree")
+    recommendations.push(
+      "Double-check the occupation field — officers expect it to match your employment status"
+    )
+  }
+
   // Income analysis (currency-aware, not tied to one country's currency)
   if (isIncomeStrong(formData)) {
     strengths.push("Your income level supports financial readiness")
@@ -35,6 +53,15 @@ export function generateVisaAnalysis(formData: VisaFormData) {
     recommendations.push("Build stronger savings evidence before applying")
   }
 
+  // Savings is a softer signal than `availableFunds`, but a "No" here is
+  // worth surfacing as a recommendation even when the funds bar passes.
+  if (!hasTripSavings(formData)) {
+    risks.push("No personal savings earmarked for this trip")
+    recommendations.push(
+      "Show personal savings history on your bank statements, not just current balance"
+    )
+  }
+
   // Travel history
   if (formData.travelHistory === "Yes") {
     strengths.push("Previous travel history strengthens your profile")
@@ -46,6 +73,20 @@ export function generateVisaAnalysis(formData: VisaFormData) {
   if (formData.visaRefusal === "Yes") {
     risks.push("Previous visa refusal requires careful explanation")
     recommendations.push("Prepare a clear explanation addressing the previous refusal")
+  }
+
+  if (isWeakTravelProfile(formData)) {
+    risks.push("No prior travel combined with a prior refusal is the weakest possible travel profile")
+    recommendations.push(
+      "Consider applying for a short, lower-risk trip first to build a travel record"
+    )
+  }
+
+  // Schengen-only reminder that is easy to miss when preparing documents.
+  if (requiresMedicalInsurance(formData)) {
+    recommendations.push(
+      "Schengen visas require travel medical insurance with at least €30,000 medical/repatriation coverage"
+    )
   }
 
   // Destination + visa-type specific tip (informational, not scored)

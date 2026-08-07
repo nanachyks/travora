@@ -174,13 +174,13 @@ function Settings() {
         </div>
 
         {checkoutResult === "success" && (
-          <p className="rounded-2xl bg-[#e2f6d5] p-4 text-sm text-[#054d28]">
+          <p className="rounded-2xl bg-accent p-4 text-sm text-score-strong-foreground">
             Payment received — it may take a few seconds to activate your Pro plan below.
           </p>
         )}
 
         {checkoutResult === "cancelled" && (
-          <p className="rounded-2xl bg-[#ffd11a]/20 p-4 text-sm text-[#4a3b1c]">
+          <p className="rounded-2xl bg-score-warning/20 p-4 text-sm text-score-warning-foreground">
             Checkout was cancelled. You're still on the Free plan.
           </p>
         )}
@@ -197,7 +197,7 @@ function Settings() {
                 Current plan:{" "}
                 <span
                   className={`font-semibold ${
-                    isPro ? "text-blue-600" : isPastDue ? "text-[#b86700]" : "text-foreground"
+                    isPro ? "text-score-strong" : isPastDue ? "text-score-medium" : "text-foreground"
                   }`}
                 >
                   {isPro ? "Pro" : isPastDue ? "Past Due" : "Free"}
@@ -205,7 +205,7 @@ function Settings() {
               </p>
 
               {isPastDue && (
-                <p className="mt-4 rounded-2xl bg-[#ffd11a]/20 p-3 text-sm text-[#4a3b1c]">
+                <p className="mt-4 rounded-2xl bg-score-warning/20 p-3 text-sm text-score-warning-foreground">
                   Your last payment didn't go through, so Pro access is paused. Update your card
                   to restore it — Paystack will automatically retry the charge too.
                 </p>
@@ -300,7 +300,7 @@ function Settings() {
           )}
 
           {profileMessage && (
-            <p className="mt-4 rounded-2xl bg-[#e2f6d5] p-3 text-sm text-[#054d28]">
+            <p className="mt-4 rounded-2xl bg-accent p-3 text-sm text-score-strong-foreground">
               {profileMessage}
             </p>
           )}
@@ -339,7 +339,7 @@ function Settings() {
           )}
 
           {passwordMessage && (
-            <p className="mt-4 rounded-2xl bg-[#e2f6d5] p-3 text-sm text-[#054d28]">
+            <p className="mt-4 rounded-2xl bg-accent p-3 text-sm text-score-strong-foreground">
               {passwordMessage}
             </p>
           )}

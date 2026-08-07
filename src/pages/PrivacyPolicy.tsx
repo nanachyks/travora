@@ -7,7 +7,7 @@ function PrivacyPolicy() {
         <h1 className="text-4xl font-black">Privacy Policy</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
 
-        <p className="mt-6 rounded-2xl bg-[#ffd11a]/20 p-4 text-sm text-[#4a3b1c]">
+        <p className="mt-6 rounded-2xl bg-score-warning/20 p-4 text-sm text-score-warning-foreground">
           This policy is a starting point describing what Travora actually collects and does
           today. It is not legal advice — have it reviewed by a lawyer before relying on it for
           a live product handling passports and financial documents.
@@ -62,7 +62,7 @@ function PrivacyPolicy() {
           <p className="text-muted-foreground">
             Your data is retained for as long as your account exists. You can permanently delete
             your account and all associated applications, documents, and scores at any time from{" "}
-            <Link to="/settings" className="text-[#163300] hover:underline">
+            <Link to="/settings" className="text-score-strong hover:underline">
               Settings
             </Link>
             . Deletion is immediate and cannot be undone.

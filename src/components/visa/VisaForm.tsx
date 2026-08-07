@@ -29,80 +29,56 @@ function VisaForm() {
     visaRefusal: "No",
 
     ties: [],
-    documents: []
+    documents: [],
   })
-
 
   function handleChange(
     e: React.ChangeEvent<HTMLSelectElement>
   ) {
-
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     } as VisaFormData)
-
   }
-
 
   function handleNumberChange(
     e: React.ChangeEvent<HTMLInputElement>
   ) {
-
     setFormData({
       ...formData,
       [e.target.name]: Number(e.target.value),
     } as VisaFormData)
-
   }
 
-
   function handleSubmit(e: React.FormEvent) {
-  e.preventDefault()
+    e.preventDefault()
 
-  const score = calculateVisaScore(formData)
+    const score = calculateVisaScore(formData)
 
-  navigate("/result", {
-    state: {
-      formData,
-      score
-    }
-  })
-}
+    navigate("/result", {
+      state: {
+        formData,
+        score,
+      },
+    })
+  }
 
   return (
-
     <form
       onSubmit={handleSubmit}
       className="mx-auto max-w-6xl rounded-3xl border border-border bg-card p-4 sm:p-6"
     >
-
-
       <div className="grid gap-6 md:grid-cols-2">
-
-
-
         {/* Travel Information */}
-
         <section className="rounded-3xl bg-secondary p-5">
-
-          <h2 className="text-xl font-semibold">
-            ✈️ Travel Information
-          </h2>
-
+          <h2 className="text-xl font-semibold">✈️ Travel Information</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Tell us about your planned journey.
           </p>
 
-
           <div className="mt-5 space-y-5">
-
-
             <div>
-              <label>
-                Where are you planning to travel?
-              </label>
-
+              <label>Where are you planning to travel?</label>
               <select
                 name="destination"
                 value={formData.destination}
@@ -117,13 +93,8 @@ function VisaForm() {
               </select>
             </div>
 
-
-
             <div>
-              <label>
-                What type of visa are you applying for?
-              </label>
-
+              <label>What type of visa are you applying for?</label>
               <select
                 name="visaType"
                 value={formData.visaType}
@@ -137,13 +108,8 @@ function VisaForm() {
               </select>
             </div>
 
-
-
             <div>
-              <label>
-                What is the purpose of your trip?
-              </label>
-
+              <label>What is the purpose of your trip?</label>
               <select
                 name="purpose"
                 value={formData.purpose}
@@ -158,13 +124,8 @@ function VisaForm() {
               </select>
             </div>
 
-
-
             <div>
-              <label>
-                How long do you plan to stay?
-              </label>
-
+              <label>How long do you plan to stay?</label>
               <select
                 name="duration"
                 value={formData.duration}
@@ -177,41 +138,19 @@ function VisaForm() {
                 <option>More than 3 months</option>
               </select>
             </div>
-
-
           </div>
-
-
         </section>
 
-
-
-
-
         {/* Employment */}
-
         <section className="rounded-3xl bg-secondary p-5">
-
-
-          <h2 className="text-xl font-semibold">
-            💼 Employment & Income
-          </h2>
-
+          <h2 className="text-xl font-semibold">💼 Employment & Income</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Your financial stability helps determine application strength.
           </p>
 
-
-
           <div className="mt-5 space-y-5">
-
-
             <div>
-
-              <label>
-                What is your current employment status?
-              </label>
-
+              <label>What is your current employment status?</label>
               <select
                 name="employment"
                 value={formData.employment}
@@ -224,17 +163,10 @@ function VisaForm() {
                 <option>Retired</option>
                 <option>Unemployed</option>
               </select>
-
             </div>
 
-
-
             <div>
-
-              <label>
-                What type of work do you do?
-              </label>
-
+              <label>What type of work do you do?</label>
               <select
                 name="occupation"
                 value={formData.occupation}
@@ -249,18 +181,10 @@ function VisaForm() {
                 <option>Retired</option>
                 <option>Not applicable</option>
               </select>
-
             </div>
 
-
-
-
             <div>
-
-              <label>
-                What currency do you report income/funds in?
-              </label>
-
+              <label>What currency do you report income/funds in?</label>
               <select
                 name="currency"
                 value={formData.currency}
@@ -271,17 +195,10 @@ function VisaForm() {
                   <option key={code}>{code}</option>
                 ))}
               </select>
-
             </div>
 
-
-
             <div>
-
-              <label>
-                What is your approximate monthly income?
-              </label>
-
+              <label>What is your approximate monthly income?</label>
               <input
                 type="number"
                 min={0}
@@ -290,41 +207,20 @@ function VisaForm() {
                 onChange={handleNumberChange}
                 className="input-style mt-2"
               />
-
             </div>
-
-
           </div>
-
-
         </section>
 
-
-
-
-
         {/* Financial */}
-
         <section className="rounded-3xl bg-secondary p-5">
-
-          <h2 className="text-xl font-semibold">
-            💰 Financial Strength
-          </h2>
-
+          <h2 className="text-xl font-semibold">💰 Financial Strength</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Immigration officers review your ability to support your trip.
           </p>
 
-
           <div className="mt-5 space-y-5">
-
-
             <div>
-
-              <label>
-                Do you have savings available for this trip?
-              </label>
-
+              <label>Do you have savings available for this trip?</label>
               <select
                 name="savings"
                 value={formData.savings}
@@ -334,17 +230,12 @@ function VisaForm() {
                 <option>Yes</option>
                 <option>No</option>
               </select>
-
             </div>
 
-
-
             <div>
-
               <label>
                 How much money is available for this trip? ({formData.currency})
               </label>
-
               <input
                 type="number"
                 min={0}
@@ -353,44 +244,20 @@ function VisaForm() {
                 onChange={handleNumberChange}
                 className="input-style mt-2"
               />
-
             </div>
-
-
           </div>
-
-
         </section>
 
-
-
-
-
         {/* Travel History */}
-
         <section className="rounded-3xl bg-secondary p-5">
-
-
-          <h2 className="text-xl font-semibold">
-            🌍 Travel History
-          </h2>
-
-
+          <h2 className="text-xl font-semibold">🌍 Travel History</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Previous travel experience can strengthen your profile.
           </p>
 
-
-
           <div className="mt-5 space-y-5">
-
-
             <div>
-
-              <label>
-                Have you travelled internationally before?
-              </label>
-
+              <label>Have you travelled internationally before?</label>
               <select
                 name="travelHistory"
                 value={formData.travelHistory}
@@ -400,17 +267,10 @@ function VisaForm() {
                 <option>Yes</option>
                 <option>No</option>
               </select>
-
             </div>
 
-
-
             <div>
-
-              <label>
-                Have you previously had a visa refusal?
-              </label>
-
+              <label>Have you previously had a visa refusal?</label>
               <select
                 name="visaRefusal"
                 value={formData.visaRefusal}
@@ -420,48 +280,26 @@ function VisaForm() {
                 <option>No</option>
                 <option>Yes</option>
               </select>
-
             </div>
-
-
           </div>
-
-
         </section>
 
-
-
         <div className="md:col-span-2">
-
-          <ProfileStrength
-            formData={formData}
-          />
-
+          <ProfileStrength formData={formData} />
         </div>
-
-
       </div>
 
-
-
-   <div className="mt-6 flex justify-center">
-
-  <Button
-    type="submit"
-    size="lg"
-    className="cursor-pointer px-8 transition-transform duration-200 hover:scale-105"
-  >
-    Analyze My Visa Chances
-  </Button>
-
-</div>
-
-
+      <div className="mt-6 flex justify-center">
+        <Button
+          type="submit"
+          size="lg"
+          className="cursor-pointer px-8 transition-transform duration-200 hover:scale-105"
+        >
+          Analyze My Visa Chances
+        </Button>
+      </div>
     </form>
-
   )
-
 }
-
 
 export default VisaForm

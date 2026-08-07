@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 
-import { analyzeDocuments } from "@/lib/documentAnalysis"
+import { buildMissingRequiredSummary } from "@/lib/visaScore"
 import { analyzeWithAI } from "@/lib/openrouter"
 import { createOcrWorker, readDocument } from "@/lib/documentReader"
 import { saveDocumentAnalysis } from "@/lib/documents"
@@ -168,7 +168,7 @@ function DocumentReview() {
 
 
       const basicResult =
-        analyzeDocuments(files)
+        buildMissingRequiredSummary(requiredDocuments, files)
 
 
 
@@ -256,7 +256,7 @@ ${files.map(file=>file.name).join(", ")}
 MISSING CHECKLIST DOCUMENTS:
 
 ${
-basicResult.missingRequired.join(", ")
+basicResult.missing.join(", ")
 ||
 "None"
 }

@@ -37,10 +37,43 @@ describe("generateVisaAnalysis", () => {
     ).toBe(true)
   })
 
+  it("adds a Schengen-only insurance reminder for Schengen applicants", () => {
+    const analysis = generateVisaAnalysis(makeFormData({ destination: "Schengen Europe" }))
+    expect(
+      analysis.recommendations.some((r) => r.includes("€30,000"))
+    ).toBe(true)
+  })
+
+  it("does not add a Schengen insurance reminder for non-Schengen destinations", () => {
+    const analysis = generateVisaAnalysis(makeFormData({ destination: "United Kingdom" }))
+    expect(
+      analysis.recommendations.some((r) => r.includes("€30,000"))
+    ).toBe(false)
+  })
+
+  it("flags savings=No as a risk even when funds are strong", () => {
+    const analysis = generateVisaAnalysis(makeFormData({ savings: "No" }))
+    expect(analysis.risks.some((r) => r.toLowerCase().includes("savings"))).toBe(true)
+  })
+
+  it("flags an employment/occupation mismatch as a risk", () => {
+    const analysis = generateVisaAnalysis(
+      makeFormData({ employment: "Employed", occupation: "Retired" })
+    )
+    expect(analysis.risks.some((r) => r.toLowerCase().includes("occupation"))).toBe(true)
+  })
+
+  it("treats 'no travel history' + 'prior refusal' as a stronger weakness than either alone", () => {
+    const alone = generateVisaAnalysis(makeFormData({ travelHistory: "No" }))
+    const combined = generateVisaAnalysis(
+      makeFormData({ travelHistory: "No", visaRefusal: "Yes" })
+    )
+    expect(combined.risks.length).toBeGreaterThan(alone.risks.length)
+  })
+
   it("doesn't add a destination tip for an unknown destination", () => {
     const strongProfile = makeFormData({ destination: "Atlantis" })
     const analysis = generateVisaAnalysis(strongProfile)
-    // Fully strong profile + unknown destination => no recommendations at all
     expect(analysis.recommendations.length).toBe(0)
   })
 })

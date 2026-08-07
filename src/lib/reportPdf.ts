@@ -38,10 +38,10 @@ export type VisaReportData = {
 }
 
 type RGB = readonly [number, number, number]
-
-// Mirrors the accent colors already used on the results page (blue-500,
-// green-400, purple-400, yellow/amber-600, red-600), darkened where needed
-// so they stay legible on a white, printable background.
+  // Mirrors the score-tier palette in src/index.css (--score-strong,
+  // --score-warning, etc.), darkened where needed so they stay legible on a
+  // white, printable background. CSS variables are the source of truth, so
+  // if the brand palette changes these constants should too.
 const COLORS = {
   navy: [15, 23, 42] as RGB,
   blue: [59, 130, 246] as RGB,
