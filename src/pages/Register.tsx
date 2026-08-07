@@ -2,6 +2,8 @@ import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/AuthContext"
+import PasswordField from "@/components/auth/PasswordField"
+import { checkPassword } from "@/lib/password"
 import { consumePendingApplication, saveApplication } from "@/lib/applications"
 
 function Register() {
@@ -19,8 +21,10 @@ function Register() {
     e.preventDefault()
     setError(null)
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.")
+    const passwordCheck = checkPassword(password)
+
+    if (!passwordCheck.valid) {
+      setError(passwordCheck.error)
       return
     }
 
@@ -114,17 +118,7 @@ function Register() {
             />
           </div>
 
-          <div>
-            <label className="text-sm text-foreground/70">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input-style mt-2"
-              placeholder="At least 6 characters"
-            />
-          </div>
+          <PasswordField value={password} onChange={setPassword} />
         </div>
 
         {error && (

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/AuthContext"
+import PasswordField from "@/components/auth/PasswordField"
+import { checkPassword } from "@/lib/password"
 import { supabase } from "@/lib/supabaseClient"
 
 function ResetPassword() {
@@ -36,8 +38,10 @@ function ResetPassword() {
     e.preventDefault()
     setError(null)
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.")
+    const passwordCheck = checkPassword(password)
+
+    if (!passwordCheck.valid) {
+      setError(passwordCheck.error)
       return
     }
 
@@ -105,25 +109,26 @@ function ResetPassword() {
         <h1 className="text-3xl font-bold">Set a new password</h1>
 
         <div className="mt-6 space-y-4">
-          <div>
-            <label className="text-sm text-foreground/70">New password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input-style mt-2"
-              placeholder="At least 6 characters"
-            />
-          </div>
+          <PasswordField
+            value={password}
+            onChange={setPassword}
+            label="New password"
+          />
 
           <div>
-            <label className="text-sm text-foreground/70">Confirm password</label>
+            <label
+              htmlFor="confirm-password"
+              className="text-sm text-foreground/70"
+            >
+              Confirm password
+            </label>
             <input
+              id="confirm-password"
               type="password"
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              autoComplete="new-password"
               className="input-style mt-2"
               placeholder="Re-enter password"
             />

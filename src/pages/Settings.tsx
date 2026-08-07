@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/AuthContext"
 import { getProfile, updateProfile } from "@/lib/profile"
+import PasswordField from "@/components/auth/PasswordField"
+import { checkPassword } from "@/lib/password"
 import { supabase } from "@/lib/supabaseClient"
 import {
   cancelSubscription,
@@ -130,8 +132,10 @@ function Settings() {
     setPasswordError(null)
     setPasswordMessage(null)
 
-    if (newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters.")
+    const passwordCheck = checkPassword(newPassword)
+
+    if (!passwordCheck.valid) {
+      setPasswordError(passwordCheck.error)
       return
     }
 
@@ -357,13 +361,11 @@ function Settings() {
           <h2 className="text-xl font-semibold">Change Password</h2>
 
           <div className="mt-4">
-            <label className="text-sm text-foreground/70">New password</label>
-            <input
-              type="password"
+            <PasswordField
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="input-style mt-2"
-              placeholder="At least 6 characters"
+              onChange={setNewPassword}
+              label="New password"
+              required={false}
             />
           </div>
 
