@@ -1,8 +1,16 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
 import { downloadVisaReportPdf } from "@/lib/reportPdf"
+
+// The analysis arrives through router state, so it is untyped at the
+// boundary. Every field is optional because it comes from an AI response.
+type DocumentsReviewedEntry = {
+  fileName?: string
+  documentType?: string
+  confidence?: string
+}
 
 
 function DocumentResult() {
@@ -83,11 +91,18 @@ function DocumentResult() {
     getVisaRequirementProfile(formData.visaType, formData.destination).documentChecklist
 
 
-const detectedDocumentTypes =
-documentsReviewed.map(
-  (doc:any)=>
-    doc.documentType.toLowerCase()
-)
+// documentType is filtered rather than assumed: an AI response missing it
+// would otherwise throw here and blank the whole result page.
+const detectedDocumentTypes: string[] =
+documentsReviewed
+  .map(
+    (doc:DocumentsReviewedEntry)=>
+      doc.documentType?.toLowerCase()
+  )
+  .filter(
+    (type:string|undefined): type is string =>
+      !!type
+  )
 
 
 
@@ -588,7 +603,7 @@ documentsReviewed.length > 0 ?
 
 documentsReviewed.map(
 (
-doc:any,
+doc:DocumentsReviewedEntry,
 index:number
 )=>(
 
@@ -962,7 +977,10 @@ function Card(
 {
 title,
 children
-}:any
+}:{
+title:string
+children:ReactNode
+}
 ){
 
 return (
