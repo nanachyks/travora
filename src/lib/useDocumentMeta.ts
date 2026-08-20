@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 
 const SITE_NAME = "Travora"
-const ORIGIN = "https://travora-visa.com"
+const ORIGIN = "https://www.travora-visa.com"
 
 const hasDocument = typeof document !== "undefined"
 
