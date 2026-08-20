@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Travora — Open Graph card source</title>
+
+    <!-- Same faces the site loads. Outfit for display and body, JetBrains
+         Mono for the numeric range, per DESIGN.md §3. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        margin: 0;
+        padding: 40px;
+        background: #e8ebe6;
+        color: #0e0f0c;
+        font-family: Outfit, system-ui, sans-serif;
+      }
+      .wrap { max-width: 1280px; margin: 0 auto; }
+      h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.02em; }
+      p.note {
+        margin: 0 0 24px;
+        color: #5f6058;
+        font-size: 14px;
+        max-width: 65ch;
+        line-height: 1.6;
+      }
+      canvas {
+        width: 600px;
+        height: 315px;
+        border: 1px solid #d8ddd4;
+        border-radius: 12px;
+        display: block;
+        margin-bottom: 20px;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid #0e0f0c;
+        background: #9fe870;
+        color: #0e0f0c;
+        border-radius: 999px;
+        padding: 12px 24px;
+      }
+      code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        background: #eef1ea;
+        border: 1px solid #d8ddd4;
+        border-radius: 6px;
+        padding: 2px 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Open Graph card</h1>
+      <p class="note">
+        Versioned source for the social preview image. Renders a true
+        1200&times;630 (shown here at half size). Click below to export, then save
+        as <code>public/og-image.png</code>. Edit the drawing code here rather than
+        retouching the exported PNG, so the card stays reproducible.
+      </p>
+
+      <canvas id="og" width="1200" height="630"></canvas>
+      <button id="save" type="button">Download og-image.png</button>
+    </div>
+
+    <script>
+      // DESIGN.md §2. Signal Lime is the only accent and always pairs with
+      // Ink, never white. Steel is #5F6058 — the older #868685 failed WCAG AA
+      // on sage at 3.4:1.
+      const SAGE = "#e8ebe6"
+      const PAPER = "#ffffff"
+      const INK = "#0e0f0c"
+      const LIME = "#9fe870"
+      const STEEL = "#5f6058"
+      const HAIRLINE = "#d8ddd4"
+
+      const DISPLAY = "Outfit, system-ui, sans-serif"
+      const MONO = "'JetBrains Mono', monospace"
+
+      function draw(x) {
+        const W = 1200
+        const H = 630
+
+        x.fillStyle = SAGE
+        x.fillRect(0, 0, W, H)
+
+        // Paper surface inset, hairline border — the app's card treatment.
+        const M = 56
+        x.fillStyle = PAPER
+        x.beginPath()
+        x.roundRect(M, M, W - M * 2, H - M * 2, 40)
+        x.fill()
+        x.strokeStyle = HAIRLINE
+        x.lineWidth = 2
+        x.stroke()
+
+        const L = M + 72
+
+        // Wordmark: Lime fill, Ink text.
+        x.letterSpacing = "0.08em"
+        x.font = "600 22px " + DISPLAY
+        const mark = "TRAVORA"
+        const mw = x.measureText(mark).width
+        x.fillStyle = LIME
+        x.beginPath()
+        x.roundRect(L, M + 64, mw + 44, 46, 23)
+        x.fill()
+        x.fillStyle = INK
+        x.textBaseline = "middle"
+        x.fillText(mark, L + 22, M + 64 + 24)
+        x.letterSpacing = "0px"
+
+        // Display: weight-driven, track-tight, compressed leading (§3).
+        x.textBaseline = "alphabetic"
+        x.fillStyle = INK
+        x.letterSpacing = "-0.02em"
+        x.font = "700 68px " + DISPLAY
+        x.fillText("Know where your application", L, 322)
+        x.fillText("stands before you apply", L, 322 + 76)
+        x.letterSpacing = "0px"
+
+        // Supporting line. The numeric range is set in JetBrains Mono because
+        // DESIGN.md reserves mono for scores and figures — Travora is a
+        // numbers product and the range is a real number, not decoration.
+        // Deliberately says "readiness", never approval: the product does not
+        // predict an embassy's decision.
+        const y = 474
+        x.fillStyle = STEEL
+        const a = "AI document analysis and a "
+        const n = "0–100"
+        const b = " readiness score."
+
+        x.font = "400 28px " + DISPLAY
+        x.fillText(a, L, y)
+        const aw = x.measureText(a).width
+
+        x.font = "500 28px " + MONO
+        x.fillStyle = INK
+        x.fillText(n, L + aw, y)
+        const nw = x.measureText(n).width
+
+        x.font = "400 28px " + DISPLAY
+        x.fillStyle = STEEL
+        x.fillText(b, L + aw + nw, y)
+
+        // Domain, and the single Lime accent rule.
+        x.fillStyle = INK
+        x.font = "500 24px " + DISPLAY
+        x.fillText("travora-visa.com", L, H - M - 56)
+
+        x.fillStyle = LIME
+        x.beginPath()
+        x.roundRect(W - M - 232, H - M - 80, 160, 10, 5)
+        x.fill()
+      }
+
+      const canvas = document.getElementById("og")
+      const ctx = canvas.getContext("2d")
+
+      // Wait for the webfonts, otherwise the export silently falls back to
+      // system-ui and the card ships in the wrong typeface.
+      Promise.all([
+        document.fonts.load("700 68px Outfit"),
+        document.fonts.load("400 28px Outfit"),
+        document.fonts.load("500 28px 'JetBrains Mono'"),
+      ])
+        .then(() => document.fonts.ready)
+        .then(() => draw(ctx))
+
+      document.getElementById("save").addEventListener("click", () => {
+        canvas.toBlob((blob) => {
+          const a = document.createElement("a")
+          a.href = URL.createObjectURL(blob)
+          a.download = "og-image.png"
+          a.click()
+          URL.revokeObjectURL(a.href)
+        }, "image/png")
+      })
+    </script>
+  </body>
+</html>
