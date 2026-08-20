@@ -1,0 +1,29 @@
+# Line endings.
+#
+# This repo is developed on Windows with core.autocrlf=true. Without a
+# .gitattributes to pin the rules, git checks files out as CRLF while the
+# index holds LF, and every text file ends up permanently reported as
+# modified with zero content change. That is not just noise: a working tree
+# git considers dirty blocks cherry-pick, merge, and rebase outright.
+#
+# eol=lf rather than bare `text=auto` so the working tree matches the index
+# exactly and no conversion happens in either direction. Nothing here needs
+# CRLF — there are no .bat, .cmd, or .ps1 files in the project.
+* text=auto eol=lf
+
+# Binaries must never be line-ending converted; doing so corrupts them.
+# SVG is deliberately absent — it is XML, and normalising it is correct.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# Generated, and noisy in review.
+package-lock.json linguist-generated=true
