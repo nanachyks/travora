@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+
+# Signed-in surfaces. These sit behind ProtectedRoute so a crawler only ever
+# sees the login redirect, but listing them keeps that noise out of the index.
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /application/
+
+# Transient result views. The content belongs to one submission and is empty
+# without the state that produced it.
+Disallow: /result
+Disallow: /document-result
+
+# Auth flows. /reset-password in particular is reached with a recovery token
+# in the URL and must never be indexed.
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://travora-visa.com/sitemap.xml
