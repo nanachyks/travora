@@ -19,4 +19,16 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // shadcn ships these files with their variant helpers colocated
+    // (buttonVariants beside Button, useFormField beside FormItem).
+    // Splitting them to satisfy react-refresh would fork them from upstream
+    // and turn every future component update into a manual merge, for a
+    // dev-only fast-refresh benefit. The rule stays on everywhere else,
+    // including our own context and page components.
+    files: ['src/components/ui/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ])

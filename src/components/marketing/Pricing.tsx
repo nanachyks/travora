@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/context/AuthContext"
+import { useAuth } from "@/context/useAuth"
 import { getUnlockPrice, UNLOCK_PRICE_GHS } from "@/lib/billing"
 
 /** Tick rows use a lucide glyph rather than a bare "✓" character. */

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { deleteApplication, listApplications } from "@/lib/applications"
 import { scoreTier } from "@/lib/visaScore"
-import { useAuth } from "@/context/AuthContext"
+import { useAuth } from "@/context/useAuth"
 
 /**
  * Score colours are derived from scoreTier() rather than hardcoded, so a

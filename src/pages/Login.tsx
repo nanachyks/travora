@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/context/AuthContext"
+import { useAuth } from "@/context/useAuth"
 import { consumePendingApplication, saveApplication } from "@/lib/applications"
 import PasswordField from "@/components/auth/PasswordField"
 import { isWeakPasswordError } from "@/lib/password"

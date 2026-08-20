@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/context/AuthContext"
+import { useAuth } from "@/context/useAuth"
 import { getProfile, updateProfile } from "@/lib/profile"
 import PasswordField from "@/components/auth/PasswordField"
 import { checkPassword } from "@/lib/password"

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { generateVisaAnalysis } from "@/lib/visaAnalysis"
-import { useAuth } from "@/context/AuthContext"
+import { useAuth } from "@/context/useAuth"
 import { saveApplication, savePendingApplication } from "@/lib/applications"
 import { Check, Lightbulb, TriangleAlert } from "lucide-react"
 

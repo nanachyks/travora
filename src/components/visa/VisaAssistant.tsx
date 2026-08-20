@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowRight, MessageCircle, Send, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/context/AuthContext"
+import { useAuth } from "@/context/useAuth"
 import { askAssistant, VISA_TYPES, type ChatMessage } from "@/lib/assistant"
 import {
   DESTINATIONS,

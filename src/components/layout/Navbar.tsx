@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/context/AuthContext"
+import { useAuth } from "@/context/useAuth"
 
 // Absolute ("/#pricing"), not bare ("#pricing"). A bare fragment resolves
 // against the current route, so from /settings it became /settings#pricing
