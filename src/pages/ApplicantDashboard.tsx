@@ -44,7 +44,7 @@ function ApplicantDashboard() {
   } | null>(null)
 
   const [documents, setDocuments] = useState<StoredDocument[]>([])
-  const [documentsLoading, setDocumentsLoading] = useState(true)
+  const [documentsLoading, setDocumentsLoading] = useState(!!id)
   const [openingDocId, setOpeningDocId] = useState<string | null>(null)
 
   // The AI document review is shown immediately via router state right
@@ -54,7 +54,7 @@ function ApplicantDashboard() {
   // freshest: router state if we just arrived from Document Review,
   // otherwise the persisted one.
   const [savedAnalysis, setSavedAnalysis] = useState<AiAnalysis | null>(null)
-  const [analysisLoading, setAnalysisLoading] = useState(true)
+  const [analysisLoading, setAnalysisLoading] = useState(!!id)
 
   // Billing: unlocks are per application, so this page is where the state
   // lives — Settings has no account-wide plan to show any more.
@@ -107,27 +107,41 @@ function ApplicantDashboard() {
   }, [id, location.state])
 
   useEffect(() => {
-    if (!id) {
-      setDocumentsLoading(false)
-      return
-    }
+    if (!id) return
+
+    let cancelled = false
 
     listDocuments(id)
-      .then(setDocuments)
+      .then((docs) => {
+        if (!cancelled) setDocuments(docs)
+      })
       .catch((error) => console.error("Failed to load documents:", error))
-      .finally(() => setDocumentsLoading(false))
+      .finally(() => {
+        if (!cancelled) setDocumentsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [id])
 
   useEffect(() => {
-    if (!id) {
-      setAnalysisLoading(false)
-      return
-    }
+    if (!id) return
+
+    let cancelled = false
 
     getLatestDocumentAnalysis(id)
-      .then((record) => setSavedAnalysis((record?.ai_result as AiAnalysis) ?? null))
+      .then((record) => {
+        if (!cancelled) setSavedAnalysis((record?.ai_result as AiAnalysis) ?? null)
+      })
       .catch((error) => console.error("Failed to load document analysis:", error))
-      .finally(() => setAnalysisLoading(false))
+      .finally(() => {
+        if (!cancelled) setAnalysisLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
   }, [id])
 
   useEffect(() => {
