@@ -8,10 +8,18 @@ import { saveDocumentAnalysis } from "@/lib/documents"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
 import { FileText, Upload } from "lucide-react"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 
 
 function DocumentReview() {
+  useDocumentMeta({
+    title: "Document review",
+    description:
+      "Upload your passport, bank statements, and supporting letters. Travora reads the document content, not just the file name.",
+    canonicalPath: "/documents",
+  })
+
 
 
   const navigate = useNavigate()

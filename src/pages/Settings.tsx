@@ -19,8 +19,13 @@ import {
 } from "@/lib/billing"
 import { listApplications } from "@/lib/applications"
 import { LockOpen } from "lucide-react"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function Settings() {
+  useDocumentMeta({
+    title: "Settings",
+  })
+
   const { user, updatePassword, signOut } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()

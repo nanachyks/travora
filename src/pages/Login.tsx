@@ -5,8 +5,13 @@ import { useAuth } from "@/context/useAuth"
 import { consumePendingApplication, saveApplication } from "@/lib/applications"
 import PasswordField from "@/components/auth/PasswordField"
 import { isWeakPasswordError } from "@/lib/password"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function Login() {
+  useDocumentMeta({
+    title: "Log in",
+  })
+
   const { signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

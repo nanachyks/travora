@@ -1,6 +1,14 @@
 import { Link } from "react-router-dom"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function PrivacyPolicy() {
+  useDocumentMeta({
+    title: "Privacy policy",
+    description:
+      "How Travora collects, stores, and handles your personal data and uploaded documents.",
+    canonicalPath: "/privacy",
+  })
+
   return (
     <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-3xl">

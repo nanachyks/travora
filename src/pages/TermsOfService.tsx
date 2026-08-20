@@ -1,4 +1,13 @@
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
+
 function TermsOfService() {
+  useDocumentMeta({
+    title: "Terms of service",
+    description:
+      "The terms that apply when you use Travora.",
+    canonicalPath: "/terms",
+  })
+
   return (
     <main className="min-h-screen bg-background px-6 py-20 text-foreground">
       <div className="mx-auto max-w-3xl">

@@ -5,8 +5,13 @@ import { useAuth } from "@/context/useAuth"
 import PasswordField from "@/components/auth/PasswordField"
 import { checkPassword } from "@/lib/password"
 import { consumePendingApplication, saveApplication } from "@/lib/applications"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function Register() {
+  useDocumentMeta({
+    title: "Create account",
+  })
+
   const { signUp } = useAuth()
   const navigate = useNavigate()
 

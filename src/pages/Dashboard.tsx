@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { deleteApplication, listApplications } from "@/lib/applications"
 import { scoreTier } from "@/lib/visaScore"
 import { useAuth } from "@/context/useAuth"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 /**
  * Score colours are derived from scoreTier() rather than hardcoded, so a
@@ -32,6 +33,10 @@ type ApplicationRow = {
 }
 
 function Dashboard() {
+  useDocumentMeta({
+    title: "Dashboard",
+  })
+
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
 

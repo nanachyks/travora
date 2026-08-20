@@ -2,8 +2,13 @@ import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/context/useAuth"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function ForgotPassword() {
+  useDocumentMeta({
+    title: "Reset your password",
+  })
+
   const { resetPassword } = useAuth()
 
   const [email, setEmail] = useState("")

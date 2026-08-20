@@ -4,8 +4,13 @@ import { generateVisaAnalysis } from "@/lib/visaAnalysis"
 import { useAuth } from "@/context/useAuth"
 import { saveApplication, savePendingApplication } from "@/lib/applications"
 import { Check, Lightbulb, TriangleAlert } from "lucide-react"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function VisaResult() {
+  useDocumentMeta({
+    title: "Your readiness score",
+  })
+
 
   const location = useLocation()
   const navigate = useNavigate()

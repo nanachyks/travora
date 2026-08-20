@@ -16,6 +16,7 @@ import {
   type FreeUsage,
 } from "@/lib/billing"
 import { Button } from "@/components/ui/button"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 type DocumentsReviewedEntry = {
   fileName?: string
@@ -32,6 +33,10 @@ type AiAnalysis = {
 }
 
 function ApplicantDashboard() {
+  useDocumentMeta({
+    title: "Application",
+  })
+
   const location = useLocation()
   const navigate = useNavigate()
   const { id } = useParams()

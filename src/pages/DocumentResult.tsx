@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
 import { downloadVisaReportPdf } from "@/lib/reportPdf"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 // The analysis arrives through router state, so it is untyped at the
 // boundary. Every field is optional because it comes from an AI response.
@@ -14,6 +15,10 @@ type DocumentsReviewedEntry = {
 
 
 function DocumentResult() {
+  useDocumentMeta({
+    title: "Document review results",
+  })
+
 
 
   const [isDownloading, setIsDownloading] = useState(false)

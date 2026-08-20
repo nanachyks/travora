@@ -1,6 +1,14 @@
 import VisaForm from "@/components/visa/VisaForm"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function VisaChecker() {
+  useDocumentMeta({
+    title: "Visa readiness check",
+    description:
+      "Answer a few questions about your destination, visa type, employment, and finances to get a Travora readiness score.",
+    canonicalPath: "/check",
+  })
+
   return (
     <main className="min-h-screen overflow-hidden bg-background px-6 py-20 text-foreground">
 

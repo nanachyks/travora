@@ -5,8 +5,13 @@ import { useAuth } from "@/context/useAuth"
 import PasswordField from "@/components/auth/PasswordField"
 import { checkPassword } from "@/lib/password"
 import { supabase } from "@/lib/supabaseClient"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function ResetPassword() {
+  useDocumentMeta({
+    title: "Choose a new password",
+  })
+
   const { updatePassword } = useAuth()
   const navigate = useNavigate()
 

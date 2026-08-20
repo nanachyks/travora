@@ -6,8 +6,13 @@ import Trust from "@/components/marketing/Trust"
 import Pricing from "@/components/marketing/Pricing"
 import Faq from "@/components/marketing/Faq"
 import ClosingCta from "@/components/marketing/ClosingCta"
+import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
 function Home() {
+  useDocumentMeta({
+    canonicalPath: "/",
+  })
+
   return (
     <>
       <Hero />
