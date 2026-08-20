@@ -26,12 +26,43 @@ async function reportError(error: unknown, context?: Record<string, unknown>) {
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+// Browsers only read responses from origins named here. This is hygiene,
+// not a security boundary: every handler below still verifies the caller’s
+// JWT, and a non-browser client can send whatever Origin it likes.
+const ALLOWED_ORIGINS = [
+  "https://travora-visa.com",
+  "https://www.travora-visa.com",
+  "http://localhost:5173",
+]
+
+// Vercel preview deploys get a generated subdomain per build, so they
+// cannot be enumerated above. Parsed rather than matched as a string: a
+// host like notvercel.app.attacker.com must not pass as a suffix.
+function isVercelPreview(origin: string) {
+  try {
+    const url = new URL(origin)
+    return url.protocol === "https:" && url.hostname.endsWith(".vercel.app")
+  } catch {
+    return false
+  }
+}
+
+function corsHeadersFor(req: Request) {
+  const origin = req.headers.get("Origin") ?? ""
+  const allowed = ALLOWED_ORIGINS.includes(origin) || isVercelPreview(origin)
+  return {
+    // Echoing back the canonical origin (rather than "*") on a miss gives
+    // the browser a mismatch it will reject.
+    "Access-Control-Allow-Origin": allowed ? origin : ALLOWED_ORIGINS[0],
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    // The response body varies by Origin, so shared caches must not reuse it.
+    Vary: "Origin",
+  }
 }
 
 Deno.serve(async (req: Request) => {
+  const corsHeaders = corsHeadersFor(req)
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders })
   }
