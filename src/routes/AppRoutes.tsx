@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { Routes, Route } from "react-router-dom"
 
 import Home from "@/pages/Home"
 import VisaChecker from "@/pages/VisaChecker"
@@ -21,8 +21,10 @@ import ScrollManager from "@/components/layout/ScrollManager"
 
 function AppRoutes() {
   return (
-    <BrowserRouter>
-      {/* Must sit inside BrowserRouter — it reads the current location. */}
+    <>
+      {/* Must sit inside the router — it reads the current location. The
+          router itself lives in the entry, so prerendering can supply a
+          static one. */}
       <ScrollManager />
 
       <AppShell>
@@ -72,7 +74,7 @@ function AppRoutes() {
           />
         </Routes>
       </AppShell>
-    </BrowserRouter>
+    </>
   )
 }
 

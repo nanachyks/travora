@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom"
 
 import { buildMissingRequiredSummary } from "@/lib/visaScore"
 import { analyzeWithAI } from "@/lib/openrouter"
-import { createOcrWorker, readDocument } from "@/lib/documentReader"
 import { saveDocumentAnalysis } from "@/lib/documents"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
@@ -188,6 +187,11 @@ function DocumentReview() {
 
       const extractedDocuments:string[] = []
 
+
+      // Imported here rather than at module scope: pdf.js needs DOM APIs the
+      // moment it loads, and this keeps it out of the initial bundle for
+      // anyone who never uploads a document.
+      const { createOcrWorker, readDocument } = await import("@/lib/documentReader")
 
       const ocrWorker =
         await createOcrWorker()
