@@ -7,6 +7,8 @@ import { createOcrWorker, readDocument } from "@/lib/documentReader"
 import { saveDocumentAnalysis } from "@/lib/documents"
 import { formatCurrency } from "@/lib/currency"
 import { getVisaRequirementProfile } from "@/lib/visaRequirements"
+import { fenceDocument } from "@/lib/documentFence"
+import { validateUpload } from "@/lib/fileValidation"
 import { FileText, Upload } from "lucide-react"
 import { useDocumentMeta } from "@/lib/useDocumentMeta"
 
@@ -69,7 +71,7 @@ function DocumentReview() {
 
 
 
-  function handleFileChange(
+  async function handleFileChange(
     e:React.ChangeEvent<HTMLInputElement>
   ){
 
@@ -84,30 +86,27 @@ function DocumentReview() {
 
 
 
-    const maxSize =
-      15 * 1024 * 1024
+    // Content-sniffed, not extension-trusted: these files are handed to
+    // pdf.js, and `accept` plus File.type are both caller-controlled. See
+    // fileValidation.ts.
+    const checked = await Promise.all(
+      selectedFiles.map(async (file) => ({
+        file,
+        result: await validateUpload(file),
+      }))
+    )
 
+    const rejected = checked.filter((c) => !c.result.ok)
 
+    if (rejected.length > 0) {
+      alert(
+        rejected
+          .map((c) => (c.result.ok ? "" : c.result.reason))
+          .join("\n")
+      )
+    }
 
-    const validFiles =
-      selectedFiles.filter(file=>{
-
-
-        if(file.size > maxSize){
-
-          alert(
-            `${file.name} is larger than 15MB. Please upload a smaller file.`
-          )
-
-          return false
-
-        }
-
-
-        return true
-
-
-      })
+    const validFiles = checked.filter((c) => c.result.ok).map((c) => c.file)
 
 
 
@@ -219,30 +218,12 @@ function DocumentReview() {
 
 
 
-        extractedDocuments.push(`
-
-FILE NAME:
-${file.name}
-
-
-OCR DOCUMENT CONTENT:
-
-${
-text &&
-text.trim().length > 20
-
-?
-
-text
-
-:
-
-"No readable text found"
-
-}
-
-
-`)
+        // Fenced rather than interpolated raw: this text came out of a file
+        // the applicant supplied and lands in the same message as our own
+        // instructions. See documentFence.ts.
+        extractedDocuments.push(
+          fenceDocument(extractedDocuments.length + 1, file.name, text)
+        )
 
 
       }
