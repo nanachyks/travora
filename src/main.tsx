@@ -7,6 +7,17 @@ import { initSentry } from '@/lib/sentry'
 
 initSentry()
 
+// Registered in production only. In dev a service worker sits in front of
+// Vite's module graph and serves stale modules after edits, which looks like
+// HMR silently breaking.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    // Failure is non-fatal: the app works without it, only installability
+    // and the offline shell are lost.
+    navigator.serviceWorker.register("/sw.js").catch(() => undefined)
+  })
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Sentry.ErrorBoundary
