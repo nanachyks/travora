@@ -70,11 +70,16 @@ function encodePng(width, height, rgba) {
 }
 
 /**
- * A "T" in Signal Lime on an Ink field.
+ * The navbar mark on an Ink field: a Signal Lime disc carrying an Ink T.
  *
- * Full-bleed rather than rounded: both Android maskable icons and iOS apply
- * their own mask, and supplying pre-rounded corners produces a visible
- * double-rounded edge. The mark is kept inside the middle 60% so it survives
+ * The disc rather than a full-bleed lime tile for two reasons. It is the
+ * mark the site actually uses, so the home screen matches the header. And a
+ * solid lime square at 512px is a lot of saturated colour for something that
+ * sits permanently on someone's phone.
+ *
+ * Full-bleed background with no rounded corners: Android maskable icons and
+ * iOS both apply their own mask, and pre-rounding produces a visible
+ * double-rounded edge. The disc is kept inside the middle 60% so it survives
  * the maskable safe zone, which is a circle 80% of the icon's width.
  */
 function drawIcon(size) {
@@ -91,20 +96,42 @@ function drawIcon(size) {
 
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) set(x, y, INK)
 
-  const barWidth = Math.round(size * 0.46)
-  const barHeight = Math.round(size * 0.12)
-  const stemWidth = Math.round(size * 0.13)
-  const stemHeight = Math.round(size * 0.42)
+  // Lime disc, antialiased at the edge by sampling coverage — a hard-edged
+  // circle looks visibly jagged at 180px on a phone.
+  const cx = (size - 1) / 2
+  const cy = (size - 1) / 2
+  const radius = size * 0.3
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - cx, y - cy)
+      if (d <= radius - 0.5) {
+        set(x, y, LIME)
+      } else if (d < radius + 0.5) {
+        const t = radius + 0.5 - d
+        set(x, y, [
+          Math.round(INK[0] + (LIME[0] - INK[0]) * t),
+          Math.round(INK[1] + (LIME[1] - INK[1]) * t),
+          Math.round(INK[2] + (LIME[2] - INK[2]) * t),
+        ])
+      }
+    }
+  }
+
+  // Ink T inside the disc, proportioned to match favicon.svg.
+  const barWidth = Math.round(size * 0.28)
+  const barHeight = Math.round(size * 0.075)
+  const stemWidth = Math.round(size * 0.07)
+  const stemHeight = Math.round(size * 0.28)
 
   const barX = Math.round((size - barWidth) / 2)
-  const barY = Math.round(size * 0.29)
+  const barY = Math.round(cy - stemHeight / 2)
   const stemX = Math.round((size - stemWidth) / 2)
 
   for (let y = barY; y < barY + barHeight; y++)
-    for (let x = barX; x < barX + barWidth; x++) set(x, y, LIME)
+    for (let x = barX; x < barX + barWidth; x++) set(x, y, INK)
 
-  for (let y = barY; y < barY + stemHeight + barHeight; y++)
-    for (let x = stemX; x < stemX + stemWidth; x++) set(x, y, LIME)
+  for (let y = barY; y < barY + stemHeight; y++)
+    for (let x = stemX; x < stemX + stemWidth; x++) set(x, y, INK)
 
   return encodePng(size, size, px)
 }
