@@ -10,7 +10,9 @@ import { useAuth } from "@/context/useAuth"
 // every page, so every one of these was dead outside the home page.
 const SECTION_LINKS = [
   { to: "/#how-it-works", label: "How it works" },
-  { to: "/#requirements", label: "Requirements" },
+  // A real page now, not a section anchor — this is where people look
+  // for it, and the anchor sent them to a teaser instead.
+  { to: "/requirements", label: "Requirements" },
   { to: "/#pricing", label: "Pricing" },
   { to: "/#faq", label: "FAQ" },
 ]

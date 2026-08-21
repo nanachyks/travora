@@ -2,7 +2,7 @@ import { Link } from "react-router-dom"
 
 const PRODUCT_LINKS = [
   { to: "/check", label: "Readiness check" },
-  { to: "/#requirements", label: "Visa requirements" },
+  { to: "/requirements", label: "Visa requirements" },
   { to: "/#pricing", label: "Pricing" },
   { to: "/#faq", label: "FAQ" },
 ]

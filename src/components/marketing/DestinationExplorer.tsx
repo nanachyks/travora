@@ -1,20 +1,15 @@
 import { useMemo, useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { Check, Info } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
+import { ArrowRight, Check, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DESTINATIONS,
+  VISA_TYPES,
   getVisaRequirementProfile,
+  toSlug,
   type DestinationKey,
   type VisaTypeKey,
 } from "@/lib/visaRequirements"
-
-const VISA_TYPES: VisaTypeKey[] = [
-  "Visitor Visa",
-  "Student Visa",
-  "Business Visa",
-  "Work Visa",
-]
 
 /**
  * Surfaces the requirement data Travora already holds, before signup.
@@ -157,6 +152,17 @@ function DestinationExplorer() {
           <Button size="lg" onClick={() => navigate("/check")}>
             Check my readiness
           </Button>
+
+          {/* The explorer is a teaser; the requirement page is what search
+              engines find. Linking them keeps those pages reachable from the
+              home page rather than only from the sitemap. */}
+          <Link
+            to={"/requirements/" + toSlug(destination) + "/" + toSlug(visaType)}
+            className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            Full {visaType.toLowerCase()} requirements
+            <ArrowRight className="size-4 shrink-0" aria-hidden />
+          </Link>
 
           <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
             Figures are illustrative planning guidance, not legal advice.

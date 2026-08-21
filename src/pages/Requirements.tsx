@@ -1,5 +1,5 @@
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom"
-import { ArrowRight, Check, FileText } from "lucide-react"
+import { ArrowRight, FileText } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { useDocumentMeta } from "@/lib/useDocumentMeta"
@@ -201,25 +201,26 @@ export function RequirementsIndex() {
           Every list here is the one Travora checks your documents against.
         </p>
 
-        <div className="mt-10 flex flex-col gap-8">
+        {/* Every pair is rendered, not hidden behind a tab or an accordion.
+            These pages are prerendered to be found, and a link that only
+            appears after a click is not in the static HTML a crawler reads. */}
+        <div className="mt-10 flex flex-col gap-10">
           {DESTINATIONS.map((destination) => (
             <section key={destination}>
-              <h2 className="text-2xl font-semibold tracking-tight">{destination}</h2>
-              <ul className="mt-4 flex flex-col gap-2">
+              <h2 className="text-xl font-semibold tracking-tight">{destination}</h2>
+
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {VISA_TYPES.map((visaType) => {
                   const profile = getVisaRequirementProfile(visaType, destination)
                   return (
                     <li key={visaType}>
                       <Link
                         to={`/requirements/${toSlug(destination)}/${toSlug(visaType)}`}
-                        className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 hover:bg-secondary"
+                        className="flex h-full items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-secondary"
                       >
-                        <span className="flex items-center gap-3">
-                          <Check className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                          <span className="font-medium">{visaType}</span>
-                        </span>
-                        <span className="shrink-0 font-mono text-sm text-muted-foreground">
-                          {profile.documentChecklist.length} documents
+                        <span className="font-medium">{visaType}</span>
+                        <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                          {profile.documentChecklist.length} docs
                         </span>
                       </Link>
                     </li>
@@ -229,6 +230,7 @@ export function RequirementsIndex() {
             </section>
           ))}
         </div>
+
       </div>
     </main>
   )
