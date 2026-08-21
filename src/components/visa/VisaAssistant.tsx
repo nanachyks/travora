@@ -225,7 +225,17 @@ function VisaAssistant() {
 
                 {sending && (
                   <div className="flex justify-start">
-                    <div className="skeleton h-9 w-36 rounded-2xl" aria-label="Thinking" />
+                    {/* Shaped like an assistant message, so the reply appears
+                        to arrive in place rather than replacing a grey bar. */}
+                    <div
+                      role="status"
+                      aria-label="Travora is typing"
+                      className="flex items-center gap-1.5 rounded-2xl bg-secondary px-4 py-3.5"
+                    >
+                      <span className="typing-dot size-1.5 rounded-full bg-muted-foreground" />
+                      <span className="typing-dot size-1.5 rounded-full bg-muted-foreground" />
+                      <span className="typing-dot size-1.5 rounded-full bg-muted-foreground" />
+                    </div>
                   </div>
                 )}
 

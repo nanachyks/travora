@@ -250,3 +250,50 @@ h3 {
   );
   animation: travora-shimmer 1.4s infinite;
 }
+/* Typing indicator — three dots that rise and fade in sequence while the
+   assistant is composing a reply.
+
+   This loops, which §8 otherwise discourages, but it is bounded by an
+   in-flight request rather than running forever on an idle page: it exists
+   for exactly as long as the user is waiting, and its whole job is to say
+   the wait is not a hang. Circular spinners stay banned.
+
+   Steel rather than Signal Lime. Lime marks the thing you should do next,
+   and waiting is not an action.
+
+   Transform and opacity only, so it stays on the compositor. */
+@keyframes travora-typing {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.typing-dot {
+  /* Also the resting appearance. The global reduced-motion rule collapses
+     the animation to a single 0.01ms run, and without a sane base the dots
+     would settle wherever that frame left them. */
+  opacity: 0.45;
+  animation: travora-typing 1.3s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot {
+    opacity: 0.45;
+    transform: none;
+  }
+}
