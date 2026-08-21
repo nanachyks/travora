@@ -204,20 +204,53 @@ Deno.serve(async (req: Request) => {
         )
       }
 
-      const { error: unlockError } = await supabase
+      // Mirrors the charge.success branch of paystack-webhook — the two run
+      // as a race (whichever of the webhook and the browser return lands
+      // first) and must agree. Duplicated rather than shared because the
+      // deploy tool bundles each function from a flattened root and doesn't
+      // resolve cross-function imports.
+      const paidReference = (data.reference ?? reference) as string
+
+      const { data: existing, error: lookupError } = await supabase
         .from("application_unlocks")
-        .upsert(
-          {
-            user_id: user.id,
-            application_id: meta.application_id,
-            paystack_reference: data.reference ?? reference,
+        .select("id, paystack_reference, revoked_at")
+        .eq("user_id", user.id)
+        .eq("application_id", meta.application_id)
+        .maybeSingle()
+
+      if (lookupError) throw lookupError
+
+      if (!existing) {
+        const { error: unlockError } = await supabase
+          .from("application_unlocks")
+          .upsert(
+            {
+              user_id: user.id,
+              application_id: meta.application_id,
+              paystack_reference: paidReference,
+              amount: data.amount ?? null,
+              currency: data.currency ?? null,
+            },
+            { onConflict: "user_id,application_id", ignoreDuplicates: true }
+          )
+
+        if (unlockError) throw unlockError
+      } else if (existing.paystack_reference !== paidReference) {
+        // A new payment for an application that already has a row — only
+        // reachable after a refund revoked the previous one. Reinstate.
+        const { error: reinstateError } = await supabase
+          .from("application_unlocks")
+          .update({
+            paystack_reference: paidReference,
             amount: data.amount ?? null,
             currency: data.currency ?? null,
-          },
-          { onConflict: "user_id,application_id", ignoreDuplicates: true }
-        )
+            revoked_at: null,
+            revoked_reason: null,
+          })
+          .eq("id", existing.id)
 
-      if (unlockError) throw unlockError
+        if (reinstateError) throw reinstateError
+      }
 
       return new Response(
         JSON.stringify({
@@ -264,12 +297,15 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    // Don't charge twice for the same application.
+    // Don't charge twice for the same application. A revoked unlock does
+    // not count — once a refund has withdrawn access, paying again is the
+    // only way back in, so this must not block it.
     const { data: existingUnlock } = await supabase
       .from("application_unlocks")
       .select("id")
       .eq("user_id", user.id)
       .eq("application_id", applicationId)
+      .is("revoked_at", null)
       .maybeSingle()
 
     if (existingUnlock) {

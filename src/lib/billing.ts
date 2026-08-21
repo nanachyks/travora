@@ -209,6 +209,10 @@ export async function listUnlockedApplicationIds(): Promise<Set<string>> {
     .from("application_unlocks")
     .select("application_id")
     .eq("user_id", user.id)
+    // A refunded unlock keeps its row for the payment history but no longer
+    // grants access. This filter is the access check — leaving it off would
+    // hand back everything a refund withdrew.
+    .is("revoked_at", null)
 
   if (error) throw error
 
@@ -228,6 +232,7 @@ export async function isApplicationUnlocked(applicationId: string): Promise<bool
     .select("id")
     .eq("user_id", user.id)
     .eq("application_id", applicationId)
+    .is("revoked_at", null)
     .maybeSingle()
 
   if (error) throw error

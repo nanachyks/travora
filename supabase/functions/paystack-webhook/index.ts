@@ -19,6 +19,21 @@ async function reportError(error: unknown, context?: Record<string, unknown>) {
   Sentry.captureException(error, context ? { extra: context } : undefined)
   await Sentry.flush(2000)
 }
+/**
+ * For things that aren't failures but must not be missed — a refund, a
+ * chargeback. These need a human, and nobody reads Edge Function logs
+ * unprompted.
+ */
+async function reportNotice(message: string, context?: Record<string, unknown>) {
+  console.error(message, context ?? "")
+  if (!SENTRY_DSN) return
+  initSentryOnce()
+  Sentry.captureMessage(message, {
+    level: "warning",
+    ...(context ? { extra: context } : {}),
+  })
+  await Sentry.flush(2000)
+}
 // --- end Sentry ---
 
 // Called by Paystack, not our frontend — verify_jwt is false and we verify
@@ -83,30 +98,63 @@ Deno.serve(async (req: Request) => {
             break
           }
 
-          // Paystack redelivers on any non-2xx response, so this has to be
-          // safe to run repeatedly. Both unique constraints on the table
-          // (paystack_reference, and user+application) make a redelivery a
-          // no-op rather than a duplicate unlock.
-          const { error: unlockError } = await supabase
+          // Any failure below throws deliberately: a 500 makes Paystack
+          // retry, which is what we want if the user has paid but the
+          // unlock didn't land. Silently swallowing it would take their
+          // money and give them nothing.
+          const reference = (data.reference ?? null) as string | null
+
+          const { data: existing, error: lookupError } = await supabase
             .from("application_unlocks")
-            .upsert(
-              {
-                user_id: userId,
-                application_id: applicationId,
-                paystack_reference: data.reference ?? null,
+            .select("id, paystack_reference, revoked_at")
+            .eq("user_id", userId)
+            .eq("application_id", applicationId)
+            .maybeSingle()
+
+          if (lookupError) throw lookupError
+
+          if (!existing) {
+            // Paystack redelivers on any non-2xx response, so this has to be
+            // safe to run repeatedly. The unique constraint on
+            // (user_id, application_id) makes a concurrent redelivery a
+            // no-op rather than a duplicate unlock.
+            const { error: unlockError } = await supabase
+              .from("application_unlocks")
+              .upsert(
+                {
+                  user_id: userId,
+                  application_id: applicationId,
+                  paystack_reference: reference,
+                  amount: data.amount ?? null,
+                  currency: data.currency ?? null,
+                },
+                { onConflict: "user_id,application_id", ignoreDuplicates: true }
+              )
+
+            if (unlockError) throw unlockError
+          } else if (existing.paystack_reference !== reference) {
+            // A different reference for an application that already has a
+            // row means a genuinely new payment, which only happens after
+            // the first was revoked — re-paying is the only way back in once
+            // a refund has withdrawn access. Reinstate it.
+            //
+            // Matching on the reference rather than blindly clearing
+            // revoked_at is what keeps a redelivery of the *original*
+            // charge from silently undoing a refund.
+            const { error: reinstateError } = await supabase
+              .from("application_unlocks")
+              .update({
+                paystack_reference: reference,
                 amount: data.amount ?? null,
                 currency: data.currency ?? null,
-              },
-              { onConflict: "user_id,application_id", ignoreDuplicates: true }
-            )
+                revoked_at: null,
+                revoked_reason: null,
+              })
+              .eq("id", existing.id)
 
-          if (unlockError) {
-            // Throwing here is deliberate: a 500 makes Paystack retry, which
-            // is what we want if the user has paid but the unlock didn't
-            // land. Silently swallowing it would take their money and give
-            // them nothing.
-            throw unlockError
+            if (reinstateError) throw reinstateError
           }
+          // Same reference, row already present — a redelivery. Nothing to do.
 
           break
         }
@@ -234,6 +282,116 @@ Deno.serve(async (req: Request) => {
             .update({ status: "cancelled", updated_at: new Date().toISOString() })
             .eq("paystack_customer_code", customerCode)
         }
+        break
+      }
+
+      case "refund.processed": {
+        // Money has actually gone back. Withdraw the unlock it bought,
+        // otherwise a customer can pay, unlock, refund, and keep the
+        // product. This is also the event that settles a lost dispute —
+        // Paystack refunds the charge when the bank rules against us — so
+        // revocation lives here rather than in the dispute handler.
+        const data = event.data
+        const reference = (data.transaction_reference ??
+          data.transaction?.reference ??
+          data.reference) as string | undefined
+
+        if (!reference) {
+          await reportNotice("refund.processed with no transaction reference", {
+            refund: data?.id,
+          })
+          break
+        }
+
+        const { data: unlock, error: lookupError } = await supabase
+          .from("application_unlocks")
+          .select("id, user_id, application_id, amount, revoked_at")
+          .eq("paystack_reference", reference)
+          .maybeSingle()
+
+        if (lookupError) throw lookupError
+
+        if (!unlock) {
+          // Legacy subscription charges have no unlock row. Not an error.
+          console.error(`refund.processed: no unlock for reference ${reference}`)
+          break
+        }
+
+        // A partial refund is a goodwill gesture, not a reversal — revoking
+        // access for it would punish a customer we just tried to help.
+        const refunded = Number(data.amount ?? 0)
+        const paid = Number(unlock.amount ?? 0)
+
+        if (paid > 0 && refunded > 0 && refunded < paid) {
+          await reportNotice(
+            `Partial refund on ${reference} — access left intact, review manually`,
+            { refunded, paid, userId: unlock.user_id }
+          )
+          break
+        }
+
+        if (unlock.revoked_at) break // Already revoked; redelivery.
+
+        const { error: revokeError } = await supabase
+          .from("application_unlocks")
+          .update({
+            revoked_at: new Date().toISOString(),
+            revoked_reason: `refund.processed ref=${reference}`,
+          })
+          .eq("id", unlock.id)
+
+        if (revokeError) throw revokeError
+
+        await reportNotice(`Unlock revoked after refund on ${reference}`, {
+          userId: unlock.user_id,
+          applicationId: unlock.application_id,
+        })
+        break
+      }
+
+      case "charge.dispute.create": {
+        // A chargeback has been opened. Deliberately NOT a revocation: a
+        // dispute can still be won, and cutting access off from someone who
+        // turns out to be in the right is worse than the few days of risk.
+        // If it is lost, Paystack refunds the charge and the handler above
+        // withdraws access then.
+        const data = event.data
+        const reference = (data.transaction?.reference ??
+          data.transaction_reference) as string | undefined
+
+        if (reference) {
+          await supabase
+            .from("application_unlocks")
+            .update({ disputed_at: new Date().toISOString() })
+            .eq("paystack_reference", reference)
+        }
+
+        await reportNotice(
+          `Chargeback opened on ${reference ?? "unknown reference"} — respond before the deadline`,
+          { amount: data?.amount, dueAt: data?.due_at, reference }
+        )
+        break
+      }
+
+      case "charge.dispute.resolve": {
+        // Clear the flag either way. If we lost, refund.processed does the
+        // revoking — this handler deliberately doesn't try to interpret
+        // Paystack's resolution values to decide access.
+        const data = event.data
+        const reference = (data.transaction?.reference ??
+          data.transaction_reference) as string | undefined
+
+        if (reference) {
+          await supabase
+            .from("application_unlocks")
+            .update({ disputed_at: null })
+            .eq("paystack_reference", reference)
+        }
+
+        await reportNotice(
+          `Chargeback resolved on ${reference ?? "unknown reference"}`,
+          { resolution: data?.resolution, status: data?.status, reference }
+        )
         break
       }
 

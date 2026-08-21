@@ -363,6 +363,10 @@ Deno.serve(async (req: Request) => {
         .select("id")
         .eq("user_id", user.id)
         .eq("application_id", applicationId)
+        // Revoked by a refund — the row survives as payment history, but it
+        // no longer buys anything. This is the server-side access check, so
+        // it matters more than the client mirror in src/lib/billing.ts.
+        .is("revoked_at", null)
         .maybeSingle()
 
       if (unlockError) throw unlockError
