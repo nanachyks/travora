@@ -34,10 +34,15 @@ function DocumentReview() {
 
 
 
-  console.log(
-    "DOCUMENT REVIEW PROFILE:",
-    applicantProfile
-  )
+  // Gated on DEV so it never reaches production. These payloads carry the
+  // most sensitive data the product touches — passport numbers, bank
+  // balances, income, and prior visa refusals — and the browser console is
+  // readable by anyone with the device, by any extension, and by any
+  // session-replay tool. import.meta.env.DEV is a build-time literal, so
+  // esbuild eliminates the whole block from the production bundle.
+  if (import.meta.env.DEV) {
+    console.log("DOCUMENT REVIEW PROFILE:", applicantProfile)
+  }
 
 
 
@@ -208,11 +213,9 @@ function DocumentReview() {
 
 
 
-        console.log(
-          "EXTRACTED:",
-          file.name,
-          text
-        )
+        if (import.meta.env.DEV) {
+          console.log("EXTRACTED:", file.name, text)
+        }
 
 
 
@@ -434,10 +437,9 @@ ${extractedDocuments.join("\n\n")}
 
 
 
-      console.log(
-        "TRAVORA AI INPUT:",
-        fullAnalysis
-      )
+      if (import.meta.env.DEV) {
+        console.log("TRAVORA AI INPUT:", fullAnalysis)
+      }
 
 
 
@@ -472,10 +474,9 @@ ${extractedDocuments.join("\n\n")}
 
 
 
-      console.log(
-        "TRAVORA RESULT:",
-        aiResult
-      )
+      if (import.meta.env.DEV) {
+        console.log("TRAVORA RESULT:", aiResult)
+      }
 
 
 
