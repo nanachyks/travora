@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { calculateVisaScore } from "@/lib/visaScore"
 import { SUPPORTED_CURRENCIES } from "@/lib/currency"
 import type { VisaFormData } from "@/lib/types"
+import { DESTINATIONS, VISA_TYPES } from "@/lib/visaRequirements"
 
 function VisaForm() {
 
@@ -93,11 +94,9 @@ function VisaForm() {
                 onChange={handleChange}
                 className="input-style mt-2"
               >
-                <option>United Kingdom</option>
-                <option>United States</option>
-                <option>Canada</option>
-                <option>Schengen Europe</option>
-                <option>United Arab Emirates</option>
+                {DESTINATIONS.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
               </select>
             </div>
 
@@ -109,10 +108,9 @@ function VisaForm() {
                 onChange={handleChange}
                 className="input-style mt-2"
               >
-                <option>Visitor Visa</option>
-                <option>Student Visa</option>
-                <option>Business Visa</option>
-                <option>Work Visa</option>
+                {VISA_TYPES.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
               </select>
             </div>
 

@@ -322,3 +322,39 @@ export function getVisaRequirementProfile(
 
   return profiles[visaTypeKey]
 }
+
+/**
+ * Every visa type Travora covers. Derived from the requirement table rather
+ * than written out again, so a new type cannot exist in the data while being
+ * missing from a form.
+ */
+export const VISA_TYPES = Object.keys(
+  VISA_REQUIREMENTS[DEFAULT_DESTINATION]
+) as VisaTypeKey[]
+
+export function isKnownVisaType(visaType?: string): visaType is VisaTypeKey {
+  return !!visaType && (VISA_TYPES as string[]).includes(visaType)
+}
+
+/** "United Kingdom" -> "united-kingdom". Used in requirement page URLs. */
+export function toSlug(value: string): string {
+  return value.toLowerCase().replace(/\s+/g, "-")
+}
+
+export function destinationFromSlug(slug?: string): DestinationKey | undefined {
+  return DESTINATIONS.find((d) => toSlug(d) === slug)
+}
+
+export function visaTypeFromSlug(slug?: string): VisaTypeKey | undefined {
+  return VISA_TYPES.find((v) => toSlug(v) === slug)
+}
+
+/**
+ * Every destination + visa type pair, for generating the requirement pages
+ * and the sitemap. Twenty today; four more per destination added.
+ */
+export function allRequirementPairs(): { destination: DestinationKey; visaType: VisaTypeKey }[] {
+  return DESTINATIONS.flatMap((destination) =>
+    VISA_TYPES.map((visaType) => ({ destination, visaType }))
+  )
+}

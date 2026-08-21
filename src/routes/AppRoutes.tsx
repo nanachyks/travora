@@ -13,6 +13,7 @@ import Dashboard from "@/pages/Dashboard"
 import ApplicantDashboard from "@/pages/ApplicantDashboard"
 import Settings from "@/pages/Settings"
 import PrivacyPolicy from "@/pages/PrivacyPolicy"
+import Requirements, { RequirementsIndex } from "@/pages/Requirements"
 import TermsOfService from "@/pages/TermsOfService"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AppShell from "@/components/layout/AppShell"
@@ -35,6 +36,11 @@ function AppRoutes() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/requirements" element={<RequirementsIndex />} />
+          <Route
+            path="/requirements/:destination/:visaType"
+            element={<Requirements />}
+          />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
 
