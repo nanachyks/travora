@@ -1,6 +1,7 @@
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom"
 import { ArrowRight, FileText } from "lucide-react"
 
+import { TravelConditions } from "@/components/visa/TravelConditions"
 import { Button } from "@/components/ui/button"
 import { useDocumentMeta } from "@/lib/useDocumentMeta"
 import {
@@ -69,6 +70,8 @@ function Requirements() {
         <p className="mt-4 text-lg text-muted-foreground">
           {profile.note}
         </p>
+
+        <TravelConditions destination={destination} visaType={visaType} />
 
         <section className="mt-10">
           <h2 className="text-2xl font-semibold tracking-tight">

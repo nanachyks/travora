@@ -1,0 +1,34 @@
+name: CI
+
+# The morning agent opens pull requests and never merges them, which only
+# means anything if the checks are already red by the time a human looks.
+# This runs the same three commands a reviewer would.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # travelConditions.test.ts is the gate on agent-written data: source
+      # domains, date sanity, re-confirmation age, and the rule that a figure
+      # flag may never carry an applied edit.
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build

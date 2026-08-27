@@ -1,0 +1,68 @@
+{
+  "checkedAt": "2026-08-27",
+  "conditions": [
+    {
+      "id": "schengen-ees-live",
+      "destination": "Schengen Europe",
+      "visaTypes": "all",
+      "severity": "action-required",
+      "headline": "Biometric border checks (EES) now apply on every Schengen entry",
+      "detail": "The EU Entry/Exit System became fully operational on 10 April 2026 across all 29 Schengen states. On your first crossing after that date your fingerprints and facial image are recorded at the border and your passport is no longer stamped. Expect a slower first crossing, and keep travelling on the same passport you were registered with.",
+      "effectiveFrom": "2026-04-10",
+      "publishedAt": "2026-04-10",
+      "source": {
+        "name": "France Diplomatie, Ministry for Europe and Foreign Affairs",
+        "url": "https://www.diplomatie.gouv.fr/en/services-to-foreigners/visiting-france/ees-the-new-european-border-entryexit-system-goes-live-on-10-april-2026"
+      },
+      "primarySourceVerified": false,
+      "verifiedAt": "2026-08-27"
+    },
+    {
+      "id": "schengen-etias-not-a-visa-substitute",
+      "destination": "Schengen Europe",
+      "visaTypes": "all",
+      "severity": "informational",
+      "headline": "ETIAS is not open yet, and it is not a substitute for a visa",
+      "detail": "ETIAS is still not accepting applications and is expected late in 2026. It is also only for travellers who do not need a visa in the first place, so it will not replace a Schengen visa for a Ghanaian passport holder. Any site selling you an ETIAS today is selling something you cannot use.",
+      "publishedAt": "2026-08-27",
+      "source": {
+        "name": "ABTA, Upcoming changes for travel to Europe",
+        "url": "https://www.abta.com/tips-and-advice/planning-and-booking-a-holiday/upcoming-changes-travel-europe"
+      },
+      "primarySourceVerified": false,
+      "verifiedAt": "2026-08-27"
+    },
+    {
+      "id": "canada-funds-six-month-lookback",
+      "destination": "Canada",
+      "visaTypes": ["Student Visa"],
+      "severity": "action-required",
+      "headline": "Six months of account history now reviewed, and bank drafts no longer count",
+      "detail": "IRCC guidance issued on 24 July 2026 has officers review six months of account history and verify where the money came from. Pensions and rental income now count as acceptable sources; bank drafts no longer do. A balance that appeared recently with no traceable origin is the most common reason proof of funds is refused.",
+      "effectiveFrom": "2026-07-24",
+      "publishedAt": "2026-07-24",
+      "source": {
+        "name": "Immigration, Refugees and Citizenship Canada, proof of financial support",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/financial-support.html"
+      },
+      "primarySourceVerified": false,
+      "verifiedAt": "2026-08-27"
+    },
+    {
+      "id": "us-visa-integrity-fee",
+      "destination": "United States",
+      "visaTypes": "all",
+      "severity": "planned",
+      "headline": "A $250 Visa Integrity Fee is expected before 30 September 2026",
+      "detail": "A $250 Visa Integrity Fee has been legislated and is expected to start being collected before 30 September 2026, which would take a B1/B2 from $185 to roughly $435 in total. Collection had not started as at this check and the exact start date is not confirmed, so budget for it rather than pay it.",
+      "publishedAt": "2026-07-11",
+      "source": {
+        "name": "U.S. Department of State, visa services fees",
+        "url": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html"
+      },
+      "primarySourceVerified": false,
+      "verifiedAt": "2026-08-27"
+    }
+  ],
+  "figureFlags": []
+}

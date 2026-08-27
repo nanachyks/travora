@@ -89,6 +89,34 @@ profile analyzer, and the destination-aware requirements lookup.
 - `npm run test` — runs Vitest once.
 - `npm run test:watch` — Vitest in watch mode.
 
+## Travel conditions
+
+`src/lib/visaRequirements.ts` answers "what does this application need",
+and changes rarely. `src/data/travel-conditions.json` answers "what is
+different about applying right now" — a border system going live, a fee with
+a date on it, a form of proof that stopped being accepted. It renders above
+the checklist on every requirement page and is prerendered like the rest.
+
+That file is written by a scheduled cloud agent that runs at 07:00 GMT daily.
+Its protocol is `.claude/skills/travel-conditions/SKILL.md`. Three properties
+are deliberate:
+
+- **It opens a pull request and never merges one.** Nothing reaches
+  production without a person reading it.
+- **It may not edit the requirement table.** When a figure there looks stale
+  it raises a `figureFlag` describing the conflict, and a human settles it.
+  Published thresholds stay hand-researched.
+- **`travelConditions.test.ts` is the gate, not documentation.** It enforces
+  source domains (official, plus a short allowlist — a visa agency blog is
+  not a source), real calendar dates, no future dates, and that every
+  published condition was re-confirmed within 14 days. A malformed or
+  unsourced entry turns the PR red before anyone reads it. Fix the data,
+  never the test.
+
+Conditions carry `primarySourceVerified`, shown to readers, because
+government sites routinely return 403 to automated fetches and most entries
+are therefore written from reporting rather than read off the official page.
+
 ## Disclaimer
 
 The requirements table (`src/lib/visaRequirements.ts`) is illustrative
